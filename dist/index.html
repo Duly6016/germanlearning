@@ -122,7 +122,7 @@
       <summary>考古題</summary>
       <div class="panel-content">
         <p>依真實小考順序重新作答；大小寫、ä／ö／ü／ß 都會嚴格判分。</p>
-        <div id="pastExamMenu"><button class="button primary" id="openPastExam1" type="button">考古題 1（23 題）</button> <button class="button secondary" id="openPastExam2" type="button">考古題 2（33 題）</button> <button class="button secondary" id="openPastExam3" type="button">考古題 3（11 題）</button> <button class="button secondary" id="openPastExam4" type="button">考古題 4（25 題）</button> <button class="button secondary" id="openPastExam5" type="button">考古題 5（15 題）</button> <button class="button secondary" id="openPastExam6" type="button">考古題 6｜第十週（6 題）</button> <button class="button secondary" id="openPastExam7" type="button">考古題 7｜第十一週（10 題）</button></div>
+        <div id="pastExamMenu"><button class="button primary" id="openPastExam1" type="button">考古題 1（23 題）</button> <button class="button secondary" id="openPastExam2" type="button">考古題 2（33 題）</button> <button class="button secondary" id="openPastExam3" type="button">考古題 3（11 題）</button> <button class="button secondary" id="openPastExam4" type="button">考古題 4（25 題）</button> <button class="button secondary" id="openPastExam5" type="button">考古題 5（15 題）</button> <button class="button secondary" id="openPastExam6" type="button">考古題 6｜第十週（6 題）</button> <button class="button secondary" id="openPastExam7" type="button">考古題 7｜第十一週（10 題）</button> <button class="button secondary" id="openPastExam8" type="button">考古題 8｜第十二週（19 題）</button></div>
         <form id="pastExamForm" hidden></form>
       </div>
     </details>
@@ -520,6 +520,27 @@
       ['葡萄酒 N（表事實）', '_____ ist gut. Aber zu viel trinken ist nicht gut.', 'Wein', 10],
       ['啤酒 N（店家點飲料）', 'Hallo! _____, bitte.', 'Ein Bier', 10]
     ].map(([hint, question, answer, points], index) => ({ id: index + 1, hint, question, answer, points }));
+    const pastExam8 = [
+      ["價錢（名詞，含冠詞）","這價錢是多少？（hoch：高的）\nWie hoch ist _____?","der Preis",5],
+      ["分（歐元的單位）","這總共要 2,45 歐元。\nDas macht 2 Euro 45 _____.","Cent",5],
+      ["說明單／傳單（名詞，含冠詞）","你有一份好市多的特價品宣傳單嗎？\nHast du _____ von Costco?","ein Prospekt",5],
+      ["特價品","今天在特價的是：香腸麵包只要 0,99 歐元。\nHeute im _____: Wurstbrötchen für 0,99 €.","Sonderangebot",6],
+      ["食品","你在哪裡買食品？\nWo kaufst du _____?","Lebensmittel",6],
+      ["部門（名詞，含冠詞）","在這裡的這個部門很小。\n_____ hier ist klein.","Die Abteilung",6],
+      ["食品部門（名詞）","我去食品部。\nIch gehe zur _____.","Lebensmittelabteilung",7],
+      ["香腸","100 克香腸要多少錢？\nWas kosten 100 g _____?","Wurst",5],
+      ["絞肉","一包絞肉多少錢？\nWas kostet eine Packung _____?","Hackfleisch",5],
+      ["值多少（動詞）","1 公升的油多少錢？\nWas _____ 1 L Öl?","kostet",5],
+      ["用正式問法詢價（用 Was 不給分）","半公斤的柳橙要多少錢？\n_____ kostet 1/2 kg Orangen?","Wie viel",5],
+      ["值多少（動詞）","100 克的起司要多少錢？\nWas _____ 100 g Käse?","kosten",5],
+      ["冠詞及單位都用字母拼寫，單位可用簡稱，但不可用縮寫","我要買一公斤的馬鈴薯。\nIch kaufe _____ Kartoffeln.","ein Kilo",5],
+      ["公克（名詞）","老闆，我想要 250 克的奇異果。\nGuten Tag! Ich hätte gern 250 _____ Kiwis?","Gramm",5],
+      ["德國用語「半斤」（含冠詞和單位）","半斤的咖啡粉要多少錢？\nWas kostet _____ Kaffee?","ein Pfund",5],
+      ["冠詞及單位都要拼寫，不得用阿拉伯數字或單位縮寫","一公升牛奶多少錢？\nWas kostet _____ Milch?","ein Liter",5],
+      ["冠詞及單位","一瓶果汁要 1,09 歐元。\n_____ Saft kostet 1,09 €.","Eine Flasche",5],
+      ["冠詞及單位","一罐番茄泥要 49 分。\n_____ Tomaten kostet 0,49 €.","Eine Dose",5],
+      ["冠詞、單位及名詞，共三個字","一杯鮮奶油多少錢？\nWas kostet _____?","ein Becher Sahne",5]
+    ].map(([hint, question, answer, points], index) => ({ id: index + 1, hint, question, answer, points }));
     let activePastExam = pastExam1;
 
     const text = value => String(value ?? '').trim();
@@ -803,6 +824,7 @@
     document.querySelector('#openPastExam5').addEventListener('click', () => openPastExam(pastExam5));
     document.querySelector('#openPastExam6').addEventListener('click', () => openPastExam(pastExam6));
     document.querySelector('#openPastExam7').addEventListener('click', () => openPastExam(pastExam7));
+    document.querySelector('#openPastExam8').addEventListener('click', () => openPastExam(pastExam8));
     document.querySelector('#pastExamForm').addEventListener('submit', event => {
       event.preventDefault(); const form = event.currentTarget; let score = 0; let pointsEarned = 0;
       const rows = activePastExam.map(item => { const answer = form.elements[`answer-${item.id}`].value; const correct = answer === item.answer; if (correct) { score += 1; pointsEarned += item.points || 0; } return `<p class="${correct ? 'correct' : 'incorrect'}">${item.id}. ${correct ? '答對' : `答錯（${describeError(answer, item.answer)}）`}｜你的答案：${escapeHtml(answer || '（空白）')}｜正確答案：${escapeHtml(item.answer)}</p>`; }).join('');
