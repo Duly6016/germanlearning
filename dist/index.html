@@ -139,6 +139,7 @@
           <button class="button secondary" type="button" data-preset="photo12">單字卡 1–2</button>
           <button class="button secondary" type="button" data-preset="photo34">單字卡 3–4</button>
           <button class="button secondary" type="button" data-preset="photo56">單字卡 5–6</button>
+          <button class="button secondary" type="button" data-preset="photo78">單字卡 7–8</button>
           <button class="button secondary" type="button" data-preset="all">全部</button>
           <button class="button secondary" type="button" data-preset="none">取消全選</button>
         </div>
@@ -373,16 +374,30 @@
       ["Fleisch","Salat","Käse","Obst","Würstchen","Fisch"],
       ["Brötchen","Birne","Gemüse","Banane","Pfannkuchen","Wurst"],
       ["Tee","Zucker","Öl","Bier","Zwiebel","Sahne"],
-      ["Kiwi","Wein","Reis","Mehl","Salz","Wasser"]];
+      ["Kiwi","Wein","Reis","Mehl","Salz","Wasser"],
+      ["Brühe","Gurke","Cola","Pizza","Steak","Soße"],
+      ["Suppe","Hähnchen","Pommes","Spagetti","Kartoffelpuffer","Mus"]];
     const photoCardAnswers = [["die Tomate, -n","das Brot, x / -e","die Orange, -n","die Milch, x","der Kaffee, x / -s","das Ei, -er"],
       ["die Kartoffel, -n","die Schokolade, x / -n","der Kuchen, x / -","der Saft, x / Säfte","der Apfel, Äpfel","der Joghurt, x / -s"],
       ["das Fleisch, x","der Salat, x / -e","der Käse, x","das Obst, x","das Würstchen, -","der Fisch, x / -e"],
       ["das Brötchen, -","die Birne, -n","das Gemüse, x","die Banane, -n","der Pfannkuchen, x / -","die Wurst, x / Würste"],
       ["der Tee, x / -s","der Zucker, x","das Öl, -e / x","das Bier, x / -e","die Zwiebel, -n","die Sahne, x"],
-      ["die Kiwi, -s","der Wein, x / -e","der Reis, x","das Mehl, x","das Salz, x / -e","das Wasser, x"]];
+      ["die Kiwi, -s","der Wein, x / -e","der Reis, x","das Mehl, x","das Salz, x / -e","das Wasser, x"],
+      ["die Brühe, -n","die Gurke, -n","die Cola, x / -; -s","die Pizza, -s / Pizzen","das Steak, x / -s","die Soße, -n"],
+      ["die Suppe, x / -n","das Hähnchen, - / x","die Pommes, Pl.","die Spagetti, Pl.","der Kartoffelpuffer, - / x","das Mus, x / -e"]];
+    const photoCardExtras = {
+      Kiwi: { plural: 'Kiwis', syllables: 2, meaning: '奇異果' },
+      Brühe: { plural: 'Brühen', syllables: 2, meaning: '高湯' },
+      Gurke: { plural: 'Gurken', syllables: 2, meaning: '小黃瓜' },
+      Pizza: { plural: 'Pizzas / Pizzen' },
+      Pommes: { alias: 'die Pommes frites' },
+      Spagetti: { plural: 'Spagetti', syllables: 3, meaning: '義大利麵（細長圓麵）', alias: 'die Spaghetti' },
+      Kartoffelpuffer: { plural: 'Kartoffelpuffer', syllables: 5, meaning: '馬鈴薯煎餅', alias: 'der Reibekuchen' },
+      Mus: { plural: 'Muse', syllables: 1, meaning: '泥狀食物（如蘋果泥）', alias: 'der Brei（x / -e）' }
+    };
     const photoCardWords = photoCardGroups.flatMap((group, index) => group.map(name => {
       const original = lessonThreeWords.find(item => item.word === name);
-      const word = original || { gender: 'die', word: 'Kiwi', plural: 'Kiwis', syllables: 2, meaning: '奇異果', part: '名詞' };
+      const word = { part: '名詞', ...original, ...photoCardExtras[name], word: name };
       return { ...word, gender: photoCardAnswers[index][group.indexOf(name)].split(' ')[0], photoAnswer: photoCardAnswers[index][group.indexOf(name)], originalSource: original?.source || '', source: `補充單字卡 ${Math.floor(index / 2) * 2 + 1}–${Math.floor(index / 2) * 2 + 2}` };
     }));
     const photoNames = new Set(photoCardWords.map(word => word.word));
@@ -521,7 +536,7 @@
       week9: ['Lektion3 - 1', 'Lektion3 - 2', 'Lektion3 - 3', 'Lektion3 - 4', 'Lektion3 - A1', 'Lektion3 - A2', '補充單字卡 1–2'],
       week10: ['Lektion3 - B2', 'Lektion3 - B3', 'Lektion3 - B4', '補充單字卡 3–4'],
       week11: ['Lektion3 - C1', 'Lektion3 - C2', '補充單字卡 5–6'],
-      week12: ['Lektion3 - D1', 'Lektion3 - D2', 'Lektion3 - D3']
+      week12: ['Lektion3 - D1', 'Lektion3 - D2', 'Lektion3 - D3', '補充單字卡 7–8']
     };
     const weekSourceGroups = [
       { label: '第一週', sources: new Set(quizPresetsByWeek.week1) },
@@ -552,10 +567,11 @@
       { label: '第十二週', sources: new Set(quizPresetsByWeek.week12) },
       { label: '單字卡 1–2', sources: new Set(['補充單字卡 1–2']) },
       { label: '單字卡 3–4', sources: new Set(['補充單字卡 3–4']) },
-      { label: '單字卡 5–6', sources: new Set(['補充單字卡 5–6']) }
+      { label: '單字卡 5–6', sources: new Set(['補充單字卡 5–6']) },
+      { label: '單字卡 7–8', sources: new Set(['補充單字卡 7–8']) }
     ];
     const knownQuizSources = new Set(quizWeekOptions.flatMap(option => [...option.sources]));
-    const presetWeekLabels = { week1: '第一週', week2: '第二週', week3: '第三週', week4: '第四週', week5: '第五週', week6: '第六週', week7: '第七週', week9: '第九週', week10: '第十週', week11: '第十一週', week12: '第十二週', photo12: '單字卡 1–2', photo34: '單字卡 3–4', photo56: '單字卡 5–6' };
+    const presetWeekLabels = { week1: '第一週', week2: '第二週', week3: '第三週', week4: '第四週', week5: '第五週', week6: '第六週', week7: '第七週', week9: '第九週', week10: '第十週', week11: '第十一週', week12: '第十二週', photo12: '單字卡 1–2', photo34: '單字卡 3–4', photo56: '單字卡 5–6', photo78: '單字卡 7–8' };
     const countriesWithoutArticle = new Set(['China', 'Frankreich', 'Polen', 'Russland', 'Griechenland', 'Spanien', 'Italien', 'Großbritannien', 'Deutschland', 'Österreich', 'Belgien', 'Dänemark', 'Luxemburg', 'Portugal', 'Amerika']);
     const countriesWithArticle = new Set(['Schweiz', 'Türkei', 'Iran', 'Jemen', 'Sudan', 'USA']);
     const articleLabel = word => countriesWithoutArticle.has(text(word.word)) ? '無冠詞' : text(word.gender);
@@ -820,7 +836,7 @@
       document.querySelector('#detailGender').textContent = articleLabel(word) || '—';
       document.querySelector('#detailPlural').textContent = valueOrDash(word.plural);
       document.querySelector('#detailPhotoAnswerLabel').hidden = document.querySelector('#detailPhotoAnswer').hidden = !word.photoAnswer;
-      document.querySelector('#detailPhotoAnswer').textContent = word.photoAnswer ? `逗點後默寫：${quizAnswer(word)}` : '';
+      document.querySelector('#detailPhotoAnswer').textContent = word.photoAnswer ? `逗點後默寫：${quizAnswer(word)}${word.alias ? `｜也作 ${word.alias}` : ''}` : '';
       document.querySelector('#detailPart').textContent = valueOrDash(word.part);
       const verbFormsLabel = document.querySelector('#detailVerbFormsLabel');
       const verbFormsValue = document.querySelector('#detailVerbForms');
