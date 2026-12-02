@@ -109,12 +109,12 @@
     <details class="collapsible-panel study-plan" open>
       <summary id="studyPlanTitle">本週複習路線</summary>
       <div class="panel-content">
-        <p>這週的線上單字小考 3 範圍是第三課 <strong>C1–C2</strong>；單字卡默寫是第 <strong>5–6</strong> 張。</p>
+        <p>第十二週線上單字小考範圍是第三課 <strong>D1–D3（全）</strong>；下次課堂默寫考單字卡 <strong>7–8</strong>。</p>
         <div class="study-steps">
-          <div class="study-step"><strong>先背圖卡</strong>複習單字卡第 5、6 張：冠詞、單字以及逗點後的複數／變化標記。</div>
-          <div class="study-step"><strong>再考課本</strong>第三課 C1–C2，從中文回想德文，再用網站小考練習。</div>
-          <div class="study-step"><strong>數字聽說</strong>0–100 大聲念出來，練習聽寫數字；這是期末聽力重點。</div>
-          <div class="study-step"><strong>考前小考</strong>按「第十一週」會選 C1–C2 加圖卡 5–6；也能只勾圖卡 5–6。</div>
+          <div class="study-step"><strong>單字卡默寫</strong>範圍是第 7、8 張；目前尚未收到這兩張圖卡，收到後會加入冠詞、單字與逗點後的變化練習。</div>
+          <div class="study-step"><strong>課本小考</strong>按「第十二週」練習第三課 D1–D3 全部已收錄單字，複習價錢、量詞與公制單位。</div>
+          <div class="study-step"><strong>問價錢句型</strong>Wie viel kostet das Brot?<br>Wie viel kostet ein/der Becher Sahne?<br>Wie viel kosten 100 g Käse?</div>
+          <div class="study-step"><strong>單複數關鍵</strong>看主詞決定 kostet／kosten：das Brot、ein/der Becher 用 kostet；100 g Käse 用 kosten。Lieblingsessen 指最喜愛的菜餚／料理。</div>
         </div>
       </div>
     </details>
@@ -135,6 +135,7 @@
           <button class="button secondary" type="button" data-preset="week9">第九週</button>
           <button class="button secondary" type="button" data-preset="week10">第十週</button>
           <button class="button secondary" type="button" data-preset="week11">第十一週</button>
+          <button class="button secondary" type="button" data-preset="week12">第十二週</button>
           <button class="button secondary" type="button" data-preset="photo12">單字卡 1–2</button>
           <button class="button secondary" type="button" data-preset="photo34">單字卡 3–4</button>
           <button class="button secondary" type="button" data-preset="photo56">單字卡 5–6</button>
@@ -519,7 +520,8 @@
       week7: ['Lektion2 - D3'],
       week9: ['Lektion3 - 1', 'Lektion3 - 2', 'Lektion3 - 3', 'Lektion3 - 4', 'Lektion3 - A1', 'Lektion3 - A2', '補充單字卡 1–2'],
       week10: ['Lektion3 - B2', 'Lektion3 - B3', 'Lektion3 - B4', '補充單字卡 3–4'],
-      week11: ['Lektion3 - C1', 'Lektion3 - C2', '補充單字卡 5–6']
+      week11: ['Lektion3 - C1', 'Lektion3 - C2', '補充單字卡 5–6'],
+      week12: ['Lektion3 - D1', 'Lektion3 - D2', 'Lektion3 - D3']
     };
     const weekSourceGroups = [
       { label: '第一週', sources: new Set(quizPresetsByWeek.week1) },
@@ -531,7 +533,8 @@
       { label: '第七週', sources: new Set(quizPresetsByWeek.week7) },
       { label: '第九週', sources: new Set(quizPresetsByWeek.week9) },
       { label: '第十週', sources: new Set(quizPresetsByWeek.week10) },
-      { label: '第十一週', sources: new Set(quizPresetsByWeek.week11) }
+      { label: '第十一週', sources: new Set(quizPresetsByWeek.week11) },
+      { label: '第十二週', sources: new Set(quizPresetsByWeek.week12) }
     ];
     const midtermWeekNames = new Set(['第一週', '第二週', '第三週', '第四週', '第五週', '第六週', '第七週', '第八週']);
     const weekLabel = word => word.source.startsWith('補充單字卡 ') ? word.source : weekSourceGroups.find(group => group.sources.has(word.source))?.label || '其他／尚未安排週次';
@@ -546,12 +549,13 @@
       { label: '第九週', sources: new Set(quizPresetsByWeek.week9) },
       { label: '第十週', sources: new Set(quizPresetsByWeek.week10) },
       { label: '第十一週', sources: new Set(quizPresetsByWeek.week11) },
+      { label: '第十二週', sources: new Set(quizPresetsByWeek.week12) },
       { label: '單字卡 1–2', sources: new Set(['補充單字卡 1–2']) },
       { label: '單字卡 3–4', sources: new Set(['補充單字卡 3–4']) },
       { label: '單字卡 5–6', sources: new Set(['補充單字卡 5–6']) }
     ];
     const knownQuizSources = new Set(quizWeekOptions.flatMap(option => [...option.sources]));
-    const presetWeekLabels = { week1: '第一週', week2: '第二週', week3: '第三週', week4: '第四週', week5: '第五週', week6: '第六週', week7: '第七週', week9: '第九週', week10: '第十週', week11: '第十一週', photo12: '單字卡 1–2', photo34: '單字卡 3–4', photo56: '單字卡 5–6' };
+    const presetWeekLabels = { week1: '第一週', week2: '第二週', week3: '第三週', week4: '第四週', week5: '第五週', week6: '第六週', week7: '第七週', week9: '第九週', week10: '第十週', week11: '第十一週', week12: '第十二週', photo12: '單字卡 1–2', photo34: '單字卡 3–4', photo56: '單字卡 5–6' };
     const countriesWithoutArticle = new Set(['China', 'Frankreich', 'Polen', 'Russland', 'Griechenland', 'Spanien', 'Italien', 'Großbritannien', 'Deutschland', 'Österreich', 'Belgien', 'Dänemark', 'Luxemburg', 'Portugal', 'Amerika']);
     const countriesWithArticle = new Set(['Schweiz', 'Türkei', 'Iran', 'Jemen', 'Sudan', 'USA']);
     const articleLabel = word => countriesWithoutArticle.has(text(word.word)) ? '無冠詞' : text(word.gender);
@@ -671,7 +675,7 @@
         label.className = 'quiz-option';
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox'; checkbox.value = week;
-        checkbox.checked = quizOptionsInitialized ? previousSelection.has(week) : week === '第十週';
+        checkbox.checked = quizOptionsInitialized ? previousSelection.has(week) : week === '第十二週';
         label.append(checkbox, document.createTextNode(week));
         if (midtermWeekNames.has(week)) midtermChoices.append(label);
         else quizOptions.append(label);
