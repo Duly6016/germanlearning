@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#163a5f">
-  <title>德文單字卡｜第一至三課</title>
+  <title>Schritte international｜德文單字卡・第一至三課</title>
+  <meta name="description" content="Schritte international 第一至三課德文單字卡，含補充圖卡與考古題。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23163a5f'/%3E%3Cpath d='M18 18h28v28H18z' fill='none' stroke='%23f4c95d' stroke-width='4'/%3E%3Cpath d='M25 28h14M25 36h10' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -94,8 +95,8 @@
 </head>
 <body>
   <header>
-    <h1>德文單字卡｜第一至三課</h1>
-    <p>第一至三課、補充圖卡 1–8 與考古題。點開卡片即可看用法及聽發音。</p>
+    <h1>Schritte international｜德文單字卡・第一至三課</h1>
+    <p>Schritte international 第一至三課、補充圖卡 1–8 與考古題。點開卡片即可看用法及聽發音。</p>
   </header>
   <main>
     <section class="toolbar" aria-label="單字工具">
@@ -120,7 +121,7 @@
         <p>第十二週線上單字小考範圍是第三課 <strong>D1–D3（全）</strong>；下次課堂默寫考單字卡 <strong>7–8</strong>。</p>
         <div class="study-steps">
           <div class="study-step"><strong>單字卡默寫</strong>選「單字卡 7–8」，練習冠詞、單字和逗點後標記。</div>
-          <div class="study-step"><strong>課本小考</strong>選第三課 D1–D3 的出處標籤，練習該範圍已收錄單字，複習價錢、量詞與公制單位。</div>
+          <div class="study-step"><strong>課本小考</strong>選 Schritte international 第 3 課 D1–D3 的出處標籤，練習該範圍已收錄單字，複習價錢、量詞與公制單位。</div>
           <div class="study-step"><strong>問價錢句型</strong>Wie viel kostet das Brot?<br>Wie viel kostet ein/der Becher Sahne?<br>Wie viel kosten 100 g Käse?</div>
           <div class="study-step"><strong>單複數關鍵</strong>看主詞決定 kostet／kosten：das Brot、ein/der Becher 用 kostet；100 g Käse 用 kosten。Lieblingsessen 指最喜愛的菜餚／料理。</div>
         </div>
@@ -183,7 +184,7 @@
     <p class="status" id="status" aria-live="polite"></p>
     <section class="empty" id="emptyState">
       <h2>已載入內建單字</h2>
-      <p>網站已包含第一至三課與補充圖卡 1–8。若匯入自己的 Excel，內容會保留在這台裝置的瀏覽器裡。</p>
+      <p>網站已包含 Schritte international 第一至三課與補充圖卡 1–8。若匯入自己的 Excel，內容會保留在這台裝置的瀏覽器裡。</p>
       <label class="button primary" for="fileInput">選擇 Excel 檔</label>
     </section>
     <section class="groups" id="wordGrid" aria-label="依課程段落排列的單字列表"></section>
@@ -644,7 +645,7 @@ Essen|食物／餐點／一餐
 Portion|一份；一份的分量
 Reis|米／米飯
 Mus|煮熟磨成的泥（如蘋果泥）||Brei 是近義詞，範圍較廣。
-Spagetti|義大利細麵||第 3 課 E2 樣章寫 Spaghetti。實際上課版次待確認。
+Spagetti|義大利細麵||Schritte international 第 3 課 E2 樣章寫 Spaghetti。這張圖卡的確切課本出處待確認。
 Tomate|番茄
 Gemüse|||圖卡以蔬菜的集合用法記 x。
 Cola|||圖卡用 die Cola。其他地區也用 das Cola。
@@ -757,6 +758,7 @@ Mus|Das Apfelmus schmeckt gut.`;
     const duplicateWords = new Set(['wohnen','leben','wo','er','sie','wir','ihr','Pommes']);
     const unique = values => [...new Set(values.filter(Boolean))];
     const sourceLabel = source => String(source || '').replace(/^Lektion\s*(\d+)\s*-\s*/i,'第 $1 課 · ');
+    const displaySource = source => sourceLabel(source).replace(/^第 (\d+) 課 · /, 'Schritte international 第 $1 課 · ');
     const noun = word => word.part === '名詞' || /^(der|die|das)(\/|$)/.test(word.gender || '');
     const headword = word => [word.gender, word.word].filter(Boolean).join(' ');
     const cardAnswer = word => noun(word) ? headword(word) + ', ' + word.marker : word.word;
@@ -784,10 +786,10 @@ Mus|Das Apfelmus schmeckt gut.`;
         : sources.some(source => /Lektion2/.test(source)) ? '家庭與個人資料'
         : sources.some(source => /國名/.test(source)) ? '國家與語言'
         : sources.some(source => /Lektion1/.test(source)) ? '打招呼與自我介紹' : '自訂單字';
-      const lessons = sources.map(source => source.match(/^Lektion(\d+)/)?.[1]).filter(Boolean).map(number => '第 ' + number + ' 課');
+      const lessons = sources.map(source => source.match(/^Lektion(\d+)/)?.[1]).filter(Boolean).map(number => 'Schritte international 第 ' + number + ' 課');
       const withoutWeek = !weekSourceGroups.some(group => sources.some(source => group.sources.has(source)));
       return { ...word, sources, weeks, theme, marker:noun(word) ? markerFor(word) : '',
-        labels:unique([...weeks,...lessons,...sources.map(sourceLabel),theme,withoutWeek && '週次待確認',
+        labels:unique([...weeks,...lessons,...sources.map(displaySource),theme,withoutWeek && '週次待確認',
           sources.some(source => /^Lektion1 - 第二週小考/.test(source)) && '第四週複習']) };
     }
     const originalWords = [...lessonOneWords,...lessonTwoWords,...lessonThreeWords.filter(word => !photoNames.has(word.word)),...photoCardWords];
