@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#163a5f">
-  <title>德文單字卡</title>
+  <title>德文單字卡｜第一至三課</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23163a5f'/%3E%3Cpath d='M18 18h28v28H18z' fill='none' stroke='%23f4c95d' stroke-width='4'/%3E%3Cpath d='M25 28h14M25 36h10' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -94,8 +94,8 @@
 </head>
 <body>
   <header>
-    <h1>德文單字卡</h1>
-    <p>已內建第一課、第二課與每週補充單字；點選單字查看性別、複數形與詞性，按下喇叭即可聽德文發音。</p>
+    <h1>德文單字卡｜第一至三課</h1>
+    <p>第一至三課、補充圖卡 1–8 與考古題。點開卡片即可看用法及聽發音。</p>
   </header>
   <main>
     <section class="toolbar" aria-label="單字工具">
@@ -106,13 +106,21 @@
       <button class="button secondary" id="clearButton" type="button" hidden>還原內建單字</button>
       <input id="fileInput" type="file" accept=".xlsx,.xls" hidden>
     </section>
+    <section class="toolbar" aria-label="篩選與備份">
+      <label>範圍 <select id="scope" class="search" aria-label="單字範圍"></select></label>
+      <label><input id="flipMode" type="checkbox"> 遮答案・點卡翻面</label>
+      <button class="button secondary" id="exportBackup" type="button">匯出 JSON 備份</button>
+      <label class="button secondary" for="backupInput">還原 JSON 備份</label>
+      <input id="backupInput" type="file" accept=".json,application/json" hidden>
+    </section>
+    <p id="notice" class="status" role="status"></p>
     <details class="collapsible-panel study-plan" open>
       <summary id="studyPlanTitle">本週複習路線</summary>
       <div class="panel-content">
         <p>第十二週線上單字小考範圍是第三課 <strong>D1–D3（全）</strong>；下次課堂默寫考單字卡 <strong>7–8</strong>。</p>
         <div class="study-steps">
-          <div class="study-step"><strong>單字卡默寫</strong>範圍是第 7、8 張；目前尚未收到這兩張圖卡，收到後會加入冠詞、單字與逗點後的變化練習。</div>
-          <div class="study-step"><strong>課本小考</strong>按「第十二週」練習第三課 D1–D3 全部已收錄單字，複習價錢、量詞與公制單位。</div>
+          <div class="study-step"><strong>單字卡默寫</strong>選「單字卡 7–8」，練習冠詞、單字和逗點後標記。</div>
+          <div class="study-step"><strong>課本小考</strong>選第三課 D1–D3 的出處標籤，練習該範圍已收錄單字，複習價錢、量詞與公制單位。</div>
           <div class="study-step"><strong>問價錢句型</strong>Wie viel kostet das Brot?<br>Wie viel kostet ein/der Becher Sahne?<br>Wie viel kosten 100 g Käse?</div>
           <div class="study-step"><strong>單複數關鍵</strong>看主詞決定 kostet／kosten：das Brot、ein/der Becher 用 kostet；100 g Käse 用 kosten。Lieblingsessen 指最喜愛的菜餚／料理。</div>
         </div>
@@ -129,7 +137,22 @@
     <details class="collapsible-panel quiz" id="quiz" hidden open aria-labelledby="quizTitle">
       <summary id="quizTitle">小考</summary>
       <div class="panel-content">
-        <p>先選要考的課程段落，再用中文提示回想德文單字。</p>
+        <label>作答模式 <select class="search" id="quizMode">
+          <option value="de">中文 → 德文默寫</option>
+          <option value="zh">德文 → 中文</option>
+          <option value="audio">聽德文 → 默寫</option>
+        </select></label>
+        <p id="modeNotice" role="status"></p>
+        <p>名詞請寫「冠詞 + 單字 + 逗點後標記」。x 表示此用法無複數，- 表示複數同形，Pl. 表示只用複數，¨ 表示母音變音。x/-e 表示單數用法與加 -e 的複數用法皆有。斜線、分號後的選項一律完整照錄，符號旁空格不計分。</p>
+        <p class="hint">-a→-en 表示詞尾替換。圖卡已用完整詞寫出的標記（如 Äpfel、Säfte）照原樣默寫。</p>
+        <details class="collapsible-panel"><summary>錯題與間隔複習</summary>
+          <div class="panel-content">
+            <button class="button secondary" id="wrongQuiz" type="button">重練錯題</button>
+            <button class="button secondary" id="dueQuiz" type="button">今天到期</button>
+            <p id="reviewItems" style="white-space:pre-line;overflow-wrap:anywhere"></p>
+            <p class="hint">依作答模式儲存。答錯今天重練，連續答對依序延後 1、3、7、14、30 天。</p>
+          </div>
+        </details>
         <div class="quiz-presets" id="quizPresets" aria-label="快速勾選課程內容">
           <span>快速勾選：</span>
           <button class="button secondary" type="button" data-preset="week9">第九週</button>
@@ -148,6 +171,7 @@
         <div class="quiz-question" id="quizQuestion" hidden>
           <p class="quiz-progress" id="quizProgress"></p>
           <p class="quiz-prompt" id="quizPrompt"></p>
+          <button class="button secondary" id="playQuestion" type="button" hidden>🔊 播放德文</button>
           <form class="answer-row" id="answerForm">
             <input id="answerInput" autocomplete="off" placeholder="輸入德文單字" aria-label="德文答案">
             <button class="button primary" id="answerButton" type="submit">送出</button>
@@ -159,7 +183,7 @@
     <p class="status" id="status" aria-live="polite"></p>
     <section class="empty" id="emptyState">
       <h2>已載入內建單字</h2>
-      <p>網站已包含第一課、第二課與每週補充內容。若匯入自己的 Excel，內容會保留在這台裝置的瀏覽器裡。</p>
+      <p>網站已包含第一至三課與補充圖卡 1–8。若匯入自己的 Excel，內容會保留在這台裝置的瀏覽器裡。</p>
       <label class="button primary" for="fileInput">選擇 Excel 檔</label>
     </section>
     <section class="groups" id="wordGrid" aria-label="依課程段落排列的單字列表"></section>
@@ -172,12 +196,15 @@
       <p class="meaning" id="detailMeaning"></p>
       <dl>
         <dt>性別／冠詞</dt><dd id="detailGender">—</dd>
-        <dt>複數形</dt><dd id="detailPlural">—</dd>
+        <dt>完整複數（輔助）</dt><dd id="detailPlural">—</dd>
         <dt id="detailPhotoAnswerLabel" hidden>圖卡默寫</dt><dd id="detailPhotoAnswer" hidden></dd>
         <dt>詞性</dt><dd id="detailPart">—</dd>
         <dt id="detailVerbFormsLabel" hidden>主詞變化</dt><dd id="detailVerbForms" hidden></dd>
         <dt>音節數</dt><dd id="detailSyllables">—</dd>
-        <dt>課本出處</dt><dd id="detailSource">—</dd>
+        <dt>出處和複習範圍</dt><dd id="detailSource">—</dd>
+        <dt>格與搭配</dt><dd id="detailGovernment">—</dd>
+        <dt>用法</dt><dd id="detailNote">—</dd>
+        <dt>例句</dt><dd id="detailExample">—</dd>
       </dl>
       <button class="button primary speak" id="speakButton" type="button">🔊 聽發音</button>
       <button class="button secondary speak" id="showInLibraryButton" type="button">在單字庫中顯示</button>
@@ -398,41 +425,9 @@
     const photoCardWords = photoCardGroups.flatMap((group, index) => group.map(name => {
       const original = lessonThreeWords.find(item => item.word === name);
       const word = { part: '名詞', ...original, ...photoCardExtras[name], word: name };
-      return { ...word, gender: photoCardAnswers[index][group.indexOf(name)].split(' ')[0], photoAnswer: photoCardAnswers[index][group.indexOf(name)], originalSource: original?.source || '', source: `補充單字卡 ${Math.floor(index / 2) * 2 + 1}–${Math.floor(index / 2) * 2 + 2}` };
+      return { ...word, gender: photoCardAnswers[index][group.indexOf(name)].split(' ')[0], photoAnswer: photoCardAnswers[index][group.indexOf(name)], originalSource: original?.source || '', cardNumber: index + 1, source: `補充單字卡 ${Math.floor(index / 2) * 2 + 1}–${Math.floor(index / 2) * 2 + 2}` };
     }));
     const photoNames = new Set(photoCardWords.map(word => word.word));
-    const builtInWords = [...lessonOneWords, ...lessonTwoWords, ...lessonThreeWords.filter(word => !photoNames.has(word.word)), ...photoCardWords];
-    const storedWords = JSON.parse(localStorage.getItem(storageKey) || '[]');
-    const irregularVerbConjugations = {
-      'wissen': ['ich weiß', 'du weißt', 'er/sie/es weiß', 'wir wissen', 'ihr wisst', 'sie/Sie wissen'],
-      'sprechen': ['ich spreche', 'du sprichst', 'er/sie/es spricht', 'wir sprechen', 'ihr sprecht', 'sie/Sie sprechen'],
-      'sein': ['ich bin', 'du bist', 'er/sie/es ist', 'wir sind', 'ihr seid', 'sie/Sie sind'],
-      'haben': ['ich habe', 'du hast', 'er/sie/es hat', 'wir haben', 'ihr habt', 'sie/Sie haben']
-    };
-    const addIrregularConjugation = word => {
-      const lemma = String(word.word ?? '').split('=')[0].trim().toLocaleLowerCase();
-      const conjugation = irregularVerbConjugations[lemma];
-      return conjugation ? { ...word, subjectConjugation: conjugation.join('；') } : word;
-    };
-    const wordKey = word => `${String(word.source ?? '').trim().toLocaleLowerCase()}|${String(word.word ?? '').trim().toLocaleLowerCase()}`;
-    const mergeWords = additions => {
-      const merged = new Map(builtInWords.map(word => [wordKey(word), word]));
-      additions.forEach(word => {
-        if (photoNames.has(word.word) && String(word.source || '').startsWith('Lektion3 - ')) return;
-        merged.set(wordKey(word), word);
-      });
-      return [...merged.values()].map(addIrregularConjugation);
-    };
-    let words = mergeWords(storedWords);
-    let selectedWord = null;
-    let quizWords = [];
-    let quizIndex = 0;
-    let quizScore = 0;
-    let firstRoundTotal = 0;
-    let quizRound = 1;
-    let retryWords = [];
-    let quizAnswered = false;
-    let germanVoice = null;
     const pastExam1 = [
       ['照片 N.','Das _____ ist schön.','Foto'],['你好 / 日安！','_____!','Guten Tag'],['再見！','_____!','Auf Wiedersehen'],['嗨！','_____, Lili!','Hallo'],['拜拜（告別）！','_____!','Tschüs'],['晚安（非睡前）','_____.','Guten Abend'],['女士 N.','Meine _____ und Herren.','Damen'],['女士（稱謂）','Sind Sie _____ Lara Nowak?','Frau'],['如何（疑問詞）','_____ ist dein Name?','Wie'],['歡迎 V.','_____!','Willkommen'],['音樂 N.','Die _____ ist schön.','Musik'],['對不起','Oh _____, Ihr Name bitte.','Entschuldigung'],['早安！','_____.','Guten Morgen'],['對（肯定詞）！','Bist du Sofia?\n_____, stimmt.','Ja'],['在（介係詞）','_____ uns in Taiwan sage ich 「你好」。','Bei'],['謝謝！','Gut, _____. Und dir?','danke'],['睡前晚安','_____.','Gute Nacht'],['誰（疑問詞）','_____ ist das?','Wer'],['不是（否定詞）','Das ist Sofia. _____, das ist Lara.','Nein'],['知道 V.','Ich _____ es nicht.','weiß'],['先生（稱謂）','Hallo, _____ Schröder.','Herr'],['叫做 V.','_____ Sie Walter Baumann?','Heißen'],['是（be-Verb）','_____ Sie Walter Baumann?','Sind']
     ].map(([hint,question,answer], index) => ({ id:index + 1, hint, question, answer }));
@@ -573,12 +568,11 @@
       { label: '第十二週', sources: new Set(quizPresetsByWeek.week12) }
     ];
     const midtermWeekNames = new Set(['第一週', '第二週', '第三週', '第四週', '第五週', '第六週', '第七週', '第八週']);
-    const weekLabel = word => word.source.startsWith('補充單字卡 ') ? word.source : weekSourceGroups.find(group => group.sources.has(word.source))?.label || '其他／尚未安排週次';
     const quizWeekOptions = [
       { label: '第一週', sources: new Set(quizPresetsByWeek.week1) },
       { label: '第二週', sources: new Set(quizPresetsByWeek.week2) },
       { label: '第三週', sources: new Set(quizPresetsByWeek.week3) },
-      { label: '第四週', sources: new Set(quizPresetsByWeek.week4) },
+      { label: '第四週', sources: new Set(['Lektion1 - E1','Lektion1 - E2']) },
       { label: '第五週', sources: new Set(quizPresetsByWeek.week5) },
       { label: '第六週', sources: new Set(quizPresetsByWeek.week6) },
       { label: '第七週', sources: new Set(quizPresetsByWeek.week7) },
@@ -591,12 +585,474 @@
       { label: '單字卡 5–6', sources: new Set(['補充單字卡 5–6']) },
       { label: '單字卡 7–8', sources: new Set(['補充單字卡 7–8']) }
     ];
-    const knownQuizSources = new Set(quizWeekOptions.flatMap(option => [...option.sources]));
     const presetWeekLabels = { week1: '第一週', week2: '第二週', week3: '第三週', week4: '第四週', week5: '第五週', week6: '第六週', week7: '第七週', week9: '第九週', week10: '第十週', week11: '第十一週', week12: '第十二週', photo12: '單字卡 1–2', photo34: '單字卡 3–4', photo56: '單字卡 5–6', photo78: '單字卡 7–8' };
-    const countriesWithoutArticle = new Set(['China', 'Frankreich', 'Polen', 'Russland', 'Griechenland', 'Spanien', 'Italien', 'Großbritannien', 'Deutschland', 'Österreich', 'Belgien', 'Dänemark', 'Luxemburg', 'Portugal', 'Amerika']);
-    const countriesWithArticle = new Set(['Schweiz', 'Türkei', 'Iran', 'Jemen', 'Sudan', 'USA']);
-    const articleLabel = word => countriesWithoutArticle.has(text(word.word)) ? '無冠詞' : text(word.gender);
-    const quizAnswer = word => word.photoAnswer ? (word.quizMode === 'spell' ? word.photoAnswer.split(',')[0] : word.photoAnswer.split(',').slice(1).join(',').trim()) : (countriesWithArticle.has(text(word.word)) ? `${articleLabel(word)} ${word.word}` : word.word);
+    // Columns: headword, Chinese meaning, word class, usage.
+    const corrections = `Lehrerin|女教師
+Mann|男人／丈夫
+Lebensmittel|食品／食材
+Hähnchen|雞／雞肉||烤雞可說 gebratenes Hähnchen。
+Amerika|美洲||口語有時指美國。美國的正式名稱可用 die USA。
+Großbritannien|大不列顛||口語也常用來稱英國。
+USA|美國
+willkommen|歡迎／受歡迎的|形容詞|Herzlich willkommen bei uns!
+was|什麼|疑問代詞
+geboren|出生|過去分詞（gebären）|用 geboren sein 說出生地或出生時間。Ich bin in Taipei geboren.
+also|那麼／所以|副詞／話語標記
+auch|也|副詞
+so|這麼／那麼／這樣
+ganz|很／相當／完全；整個的|程度副詞／形容詞|ganz einfach 是很簡單，den ganzen Tag 是一整天。
+einfach|簡單的；只要／就|形容詞／副詞
+da|在那裡／在場
+genau|確切地；沒錯
+dann|然後／那麼
+gern(e)|喜歡做某事／樂意
+Ich|我
+Sie|您／各位（正式）||Wie heißen Sie? 正式稱呼句中也大寫。
+sie|她；他們／她們／它們||sie ist（她是）、sie sind（他們是）。
+ihr|你們（非正式）||ihr seid。正式稱呼的「您的」用 Ihr-。
+es|它（中性）；也可作形式主詞||Es ist kalt.
+ein-|一個／某個|文法卡・不定冠詞|ein Mann、eine Frau、ein Kind；陽性受格 einen Mann。複數無不定冠詞。
+kein-|沒有／不是|文法卡・否定冠詞|kein Fisch、keine Wurst、kein Brot；陽性受格 keinen Fisch；複數 keine Eier。
+mein-|我的|文法卡・所有冠詞|mein Vater、meine Mutter、meine Eltern；陽性受格 meinen Vater。
+dein-|你的|文法卡・所有冠詞|dein Vater、deine Mutter、deine Eltern；陽性受格 deinen Vater。
+Ihr-|您的|文法卡・所有冠詞（正式）|Ihr Name、Ihre Adresse、Ihre Eltern；陽性受格 Ihren Namen。
+Lieblings-|最喜愛的……|文法卡・複合詞構詞|Lieblingsessen、Lieblingsgetränk。冠詞看後面的名詞。
+Guten Tag.|日安|問候語
+Auf Wiedersehen.|再見|道別用語
+hallo|哈囉|問候語
+tschüs=tschüss=tschüß|拜拜／再見|道別用語|tschüß 是舊拼法。
+Wie bitte|不好意思，請再說一次？
+Tut mir leid|很抱歉||完整句 Das tut mir leid.
+Vielen Dank|非常感謝
+Auf Wiederhören|再見（電話道別）
+Entschuldigung|道歉；不好意思
+buchstabieren|逐字母拼出
+alt|老的；……歲（問年齡）
+ledig|未婚
+verwitwet|喪偶
+Familienstand|婚姻狀況||表格欄位通常用單數。課堂指定標記待確認。
+Polizei|警方／警察機關
+Buchstabe|||弱變化：ein Buchstabe、einen Buchstaben。
+Herr|||弱變化：Herr Müller、mit Herrn Müller。
+Name|||den Namen、des Namens。
+Vorname|||den Vornamen、des Vornamens。
+Familienname|||den Familiennamen、des Familiennamens。
+Prospekt|宣傳單／廣告型錄||課堂卡用 der，也可用 das。考古題答案維持 ein Prospekt。
+kosten|要價／花費
+Glas|玻璃杯；一杯（量詞）
+Essen|食物／餐點／一餐
+Portion|一份；一份的分量
+Reis|米／米飯
+Mus|煮熟磨成的泥（如蘋果泥）||Brei 是近義詞，範圍較廣。
+Spagetti|義大利細麵||第 3 課 E2 樣章寫 Spaghetti。實際上課版次待確認。
+Tomate|番茄
+Gemüse|||圖卡以蔬菜的集合用法記 x。
+Cola|||圖卡用 die Cola。其他地區也用 das Cola。
+Joghurt|||圖卡用 der Joghurt。其他地區也用 das，奧地利也有 die。
+Pfund|德國購物用重量單位，500 克||量詞用 zwei Pfund，完整複數 Pfunde。
+Euro|||金額用 zwei Euro。
+Cent|||金額用 45 Cent。
+Gramm|||量詞用 100 Gramm。
+Kilogramm|||量詞用 zwei Kilogramm，口語 zwei Kilo。
+Liter|||量詞用 zwei Liter Milch。
+Mineralwasser|||一般飲料義先練單數。可數語境與課堂指定標記待確認。
+na ja|嗯／這個嘛（猶豫、保留）`;
+    const renames = { Ich:'ich', 'gern(e)':'gern', 'tschüs=tschüss=tschüß':'Tschüs',
+      'Wie bitte':'Wie bitte?', 'Tut mir leid':'Tut mir leid.', 'Vielen Dank':'Vielen Dank!', 'Auf Wiederhören':'Auf Wiederhören!' };
+    const aliases = { gern:['gerne'], Tschüs:['Tschüss'], Pommes:['Pommes frites'], Spagetti:['Spaghetti'], Kartoffelpuffer:['Reibekuchen'] };
+    const plurals = { Ei:'Eier', Gemüse:'', Alphabet:'Alphabete', Familienstand:'Familienstände',
+      Mineralwasser:'Mineralwasser / Mineralwässer', Euro:'Euros', Cent:'Cents', Gramm:'Gramme', Kilogramm:'Kilogramme' };
+    const specialMarkers = { Firma:'-a→-en', Mensa:'-a→-en', Euro:'-', Cent:'-', Gramm:'-', Kilogramm:'-',
+      Familienstand:'x', Mineralwasser:'x' };
+    const grammarRows = `heißen|強變化；du heißt、er heißt|wie ＋ 姓名表語|Wie heißt du?
+wissen|不規則；ich weiß、du weißt、er weiß、wir wissen、ihr wisst|Akk. 或疑問子句|Das weiß ich nicht.
+kommen|強變化；現在式無母音交替|aus/von + Dat.；nach + 地名|Ich komme aus Taiwan.
+sprechen|e → i：du sprichst、er spricht|語言作 Akk.；mit + Dat.、über + Akk.|Ich spreche mit meiner Mutter.
+buchstabieren|規則；無母音交替|Akk.|Ich buchstabiere meinen Namen.
+wohnen|規則；無母音交替|in/bei + Dat.|Ich wohne in Taipei.
+leben|規則；無母音交替|in/bei + Dat.|Meine Eltern leben in Taiwan.
+sein|不規則；bin、bist、ist、sind、seid、sind|身分表語；in + Dat. 說位置|Ich bin Student.
+haben|不規則；du hast、er hat|Akk.|Ich habe einen Bruder.
+lernen|規則；無母音交替|Akk. 或單獨使用|Wir lernen Deutsch.
+liegen|強變化；現在式無母音交替|in/an/auf + Dat. 說位置|Das Buch liegt auf dem Tisch.
+kennen|混合變化；現在式無母音交替|Akk.|Kennst du den Lehrer?
+brauchen|規則；無母音交替|Akk.|Wir brauchen Eier.
+kaufen|規則；無母音交替|Akk.；für + Akk.|Ich kaufe Brot für meine Familie.
+helfen|e → i：du hilfst、er hilft|Dat.；bei + Dat.|Ich helfe meiner Mutter beim Kochen.
+kosten|規則；du kostest、er kostet|價錢作 Akk.；按主詞選 kostet 或 kosten|Was kosten zwei Flaschen Wasser?
+essen|e → i：du isst、er isst|Akk. 或單獨用|Ich esse einen Apfel.
+kochen|規則；無母音交替|Akk. 或單獨用|Wir kochen heute eine Suppe.
+reichen|規則；無母音交替|夠用義可接 Dat. 或 für + Akk.|Das Brot reicht für zwei Personen.
+schmecken|規則；無母音交替|Dat. 表示誰覺得好吃|Die Suppe schmeckt mir gut.
+trinken|強變化；現在式無母音交替|Akk. 或單獨用|Ich trinke ein Glas Wasser.
+studieren|規則；無母音交替|Akk. 說學科；an + Dat. 說學校|Sie studiert an der Universität.
+bei||Dat.|Ich bin bei meiner Oma.
+aus||Dat.|Ich komme aus der Schweiz.
+von||Dat.|Das ist ein Prospekt von der Firma.
+in||位置 Dat.；進入的方向 Akk.|Wir essen in der Mensa und gehen dann in den Park.
+für||Akk.|Das Brot ist für meinen Bruder.`;
+    const exampleRows = `wie|Wie geht es dir?
+ja|Ja, das ist mein Bruder.
+nein|Nein, ich trinke keinen Kaffee.
+wer|Wer ist das?
+woher|Woher kommst du?
+aha|Aha, du wohnst in Taipei.
+nur|Ich trinke nur Wasser.
+was|Was kostet das Brot?
+bitte|Eine Cola, bitte.
+da|Meine Mutter ist schon da.
+nicht|Ich wohne nicht in Berlin.
+ein bisschen|Ich spreche ein bisschen Deutsch.
+wo|Wo wohnst du?
+auch|Ich wohne auch hier.
+ach|Ach, das ist deine Schwester!
+sehr|Das schmeckt sehr gut.
+so|Mir geht es nicht so gut.
+na ja|Na ja, es geht.
+super|Super, das machen wir!
+genau|Genau, das ist mein Vater.
+jetzt|Ich gehe jetzt nach Hause.
+zusammen|Wir essen zusammen.
+hier|Meine Familie wohnt hier.
+schon|Das Essen ist schon fertig.
+also|Also, was essen wir heute?
+lange|Wir kennen uns schon lange.
+zurzeit|Zurzeit wohne ich in Taipei.
+dann|Ich kaufe ein und dann koche ich.
+wie viel|Wie viel kostet die Pizza?
+ganz|Das Rezept ist ganz einfach.
+einfach|Das Rezept ist einfach.
+gern|Ich esse gern Reis.
+Brot|Ich hätte gern ein Brot.
+Apfel|Ich kaufe zwei Äpfel.
+Ei|Haben Sie Eier?
+Tomate|Ich brauche drei Tomaten.
+Wasser|Ein Glas Wasser, bitte.
+Milch|Was kostet ein Liter Milch?
+Kaffee|Ich hätte gern einen Kaffee.
+Wurst|Was kosten 100 Gramm Wurst?
+Pfund|Ich hätte gern zwei Pfund Äpfel.
+Prospekt|Haben Sie einen Prospekt?
+Lebensmittel|Ich kaufe Lebensmittel im Supermarkt.
+Sonderangebot|Die Tomaten sind im Sonderangebot.
+Preis|Wie hoch ist der Preis?
+Pommes|Ich esse gern Pommes.
+Hähnchen|Ich esse Hähnchen mit Reis.
+Cola|Eine Cola, bitte.
+Suppe|Die Suppe schmeckt gut.
+Soße|Ich esse Nudeln mit Soße.
+Brühe|Für die Suppe brauche ich Brühe.
+Gurke|Ich kaufe eine Gurke.
+Steak|Ein Steak mit Salat, bitte.
+Spagetti|Wir essen heute Spaghetti.
+Kartoffelpuffer|Ich esse Kartoffelpuffer mit Apfelmus.
+Mus|Das Apfelmus schmeckt gut.`;
+    const table = rows => new Map(rows.split('\n').map(row => {
+      const [key, ...values] = row.split('|');
+      return [key, values];
+    }));
+    const correctionTable = table(corrections);
+    const grammarTable = table(grammarRows);
+    const exampleTable = table(exampleRows);
+    const duplicateWords = new Set(['wohnen','leben','wo','er','sie','wir','ihr','Pommes']);
+    const unique = values => [...new Set(values.filter(Boolean))];
+    const sourceLabel = source => String(source || '').replace(/^Lektion\s*(\d+)\s*-\s*/i,'第 $1 課 · ');
+    const noun = word => word.part === '名詞' || /^(der|die|das)(\/|$)/.test(word.gender || '');
+    const headword = word => [word.gender, word.word].filter(Boolean).join(' ');
+    const cardAnswer = word => noun(word) ? headword(word) + ', ' + word.marker : word.word;
+    const pluralOnly = new Set(['Eltern','Geschwister','Großeltern','USA','Pommes','Spagetti']);
+    function markerFor(word) {
+      if (word.photoAnswer) return word.photoAnswer.split(',')[1].trim().replace(/\s*\/\s*/g,'/');
+      if (pluralOnly.has(word.word)) return 'Pl.';
+      if (specialMarkers[word.word]) return specialMarkers[word.word];
+      const lemma = word.word;
+      const marks = String(word.plural || '').split('/').map(item => {
+        const plural = item.trim();
+        if (!plural || ['x','-','Pl.'].includes(plural) || /^[-¨]/.test(plural)) return plural;
+        if (plural === lemma) return '-';
+        if (plural.startsWith(lemma)) return '-' + plural.slice(lemma.length);
+        const withoutUmlaut = plural.normalize('NFD').replace(/\u0308/g,'').normalize('NFC');
+        if (withoutUmlaut.startsWith(lemma)) return '¨' + (plural.length > lemma.length ? '-' + plural.slice(lemma.length) : '');
+        return '→ ' + plural;
+      });
+      return unique(marks).join('/') || (word.imported ? '待確認' : 'x');
+    }
+    function decorate(word) {
+      const sources = unique(word.sources);
+      const weeks = quizWeekOptions.filter(group => sources.some(source => group.sources.has(source))).map(group => group.label);
+      const theme = sources.some(source => /Lektion3|補充單字卡/.test(source)) ? '購物與飲食'
+        : sources.some(source => /Lektion2/.test(source)) ? '家庭與個人資料'
+        : sources.some(source => /國名/.test(source)) ? '國家與語言'
+        : sources.some(source => /Lektion1/.test(source)) ? '打招呼與自我介紹' : '自訂單字';
+      const lessons = sources.map(source => source.match(/^Lektion(\d+)/)?.[1]).filter(Boolean).map(number => '第 ' + number + ' 課');
+      const withoutWeek = !weekSourceGroups.some(group => sources.some(source => group.sources.has(source)));
+      return { ...word, sources, weeks, theme, marker:noun(word) ? markerFor(word) : '',
+        labels:unique([...weeks,...lessons,...sources.map(sourceLabel),theme,withoutWeek && '週次待確認',
+          sources.some(source => /^Lektion1 - 第二週小考/.test(source)) && '第四週複習']) };
+    }
+    const originalWords = [...lessonOneWords,...lessonTwoWords,...lessonThreeWords.filter(word => !photoNames.has(word.word)),...photoCardWords];
+    const wordMap = new Map();
+    for (const item of originalWords) {
+      const lemma = item.word.trim();
+      const name = lemma === 'Pommes frites' ? 'Pommes' : renames[lemma] || lemma;
+      const id = duplicateWords.has(name) ? name : item.source + '|' + name;
+      const prior = wordMap.get(id);
+      const [meaning, part, note] = correctionTable.get(lemma) || [];
+      const [grammar, government, example] = grammarTable.get(name) || [];
+      const sources = unique([...(prior?.sources || []),item.source,item.originalSource,
+        item.cardNumber && '補充圖卡 ' + item.cardNumber, name === 'Spagetti' && 'Lektion3 - E2']);
+      const word = { ...prior,...item, id, sources, word:name, meaning:meaning || item.meaning, part:part || item.part,
+        note, grammar, government, example:example || exampleTable.get(name)?.[0], aliases:aliases[name] || [],
+        gender:name === 'Lehrerin' ? 'die' : item.gender, plural:plurals[name] ?? item.plural };
+      if (prior && item.photoAnswer) wordMap.delete(id);
+      wordMap.set(id,word);
+    }
+    const builtInWords = [...wordMap.values()].map(decorate);
+    const wordKey = word => word.id;
+    const isRecord = row => row && typeof row.word === 'string' && row.word.trim()
+      && ['gender','part','source','plural','meaning','syllables'].every(key => row[key] == null || typeof row[key] === 'string' || typeof row[key] === 'number');
+    function mergeWords(rows) {
+      const combined = new Map(builtInWords.map(word => [word.id,word]));
+      for (const row of rows.filter(isRecord)) {
+        const word = { ...row, word:row.word.trim(), source:String(row.source || '') };
+        const canonical = word.word === 'Pommes frites' ? 'Pommes' : renames[word.word] || word.word;
+        const original = builtInWords.find(item => item.word === canonical && item.sources.some(source => sourceLabel(source) === sourceLabel(word.source)));
+        if (original) {
+          if (word.meaning && word.meaning !== original.meaning) combined.set(original.id,{...original, importedMeaning:word.meaning});
+          continue;
+        }
+        const id = 'excel|' + sourceLabel(word.source) + '|' + word.word;
+        combined.set(id,decorate({ ...word,id,imported:true,sources:[word.source] }));
+      }
+      return [...combined.values()];
+    }
+    const readStorage = (key, fallback) => {
+      try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+      catch { return fallback; }
+    };
+    let storedWords = readStorage(storageKey,[]);
+    storedWords = Array.isArray(storedWords) ? storedWords.filter(isRecord) : [];
+    let words = mergeWords(storedWords);
+    let selectedWord;
+    let germanVoice;
+    const modeSelect = document.querySelector('#quizMode');
+    const scopeSelect = document.querySelector('#scope');
+    const flipMode = document.querySelector('#flipMode');
+    const feedback = document.querySelector('#quizFeedback');
+    const audioButton = document.querySelector('#playQuestion');
+    const notice = document.querySelector('#notice');
+    const progressKey = 'german-vocab-trainer-review-v1';
+    const modes = ['de','zh','audio'];
+    let progress = validProgress(readStorage(progressKey,{}));
+    let quizWords = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let activeMode = 'de';
+
+    function validProgress(data) {
+      return Object.fromEntries(Object.entries(data || {}).filter(([key,value]) =>
+        modes.some(mode => key.startsWith(mode + '|')) && value && Number.isInteger(value.stage) &&
+        value.stage >= 0 && value.stage <= 5 && typeof value.wrong === 'boolean' &&
+        /^\d{4}-\d{2}-\d{2}$/.test(value.due)));
+    }
+    function dateKey(days = 0) {
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      return [date.getFullYear(), date.getMonth()+1, date.getDate()].map(n => String(n).padStart(2,'0')).join('-');
+    }
+    const progressId = (word,mode) => mode + '|' + word.id;
+    function deck(type, mode = modeSelect.value) {
+      return words.filter(word => {
+        const record = progress[progressId(word,mode)];
+        return record && (type === 'wrong' ? record.wrong : record.due <= dateKey());
+      });
+    }
+    function renderReview() {
+      const makeList = (type,label) => {
+        const items = deck(type);
+        const button = document.querySelector('#' + type + 'Quiz');
+        button.textContent = label + '（' + items.length + '）';
+        button.disabled = !items.length;
+        const names = items.map(word => modeSelect.value === 'zh' ? headword(word) : word.meaning || word.word);
+        return label + '：' + (names.join('、') || '無');
+      };
+      document.querySelector('#reviewItems').textContent = [makeList('due','今天到期'),makeList('wrong','重練錯題')].join('\n');
+    }
+    function recordReview(word, correct) {
+      const id = progressId(word,activeMode);
+      const stage = correct ? Math.min(5,(progress[id]?.stage || 0)+1) : 0;
+      const intervals = [0,1,3,7,14,30];
+      progress[id] = { stage, due:dateKey(intervals[stage]), wrong:!correct };
+      try { localStorage.setItem(progressKey,JSON.stringify(progress)); }
+      catch { notice.textContent = '這個瀏覽器目前無法儲存進度，本次仍可練習。'; }
+      renderReview();
+    }
+    function resetPractice() {
+      quizWords = [];
+      quizQuestion.hidden = true;
+    }
+    function startQuiz(type = 'selection') {
+      const mode = modeSelect.value;
+      findGermanVoice();
+      if (mode === 'audio' && !germanVoice) {
+        document.querySelector('#modeNotice').textContent = '裝置沒有可用的德文語音。請安裝 Deutsch 語音或選其他模式。';
+        return;
+      }
+      const scopes = [...quizOptions.querySelectorAll('input:checked')].map(input => input.value);
+      const pool = type === 'selection' ? words.filter(word => scopes.some(scope => word.labels.includes(scope))) : deck(type,mode);
+      const available = pool.filter(word => mode !== 'zh' || word.meaning);
+      if (!available.length) {
+        document.querySelector('#modeNotice').textContent = '這個範圍沒有可作答的題目。';
+        return;
+      }
+      for (let index = available.length-1; index > 0; index -= 1) {
+        const other = Math.floor(Math.random()*(index+1));
+        [available[index],available[other]] = [available[other],available[index]];
+      }
+      activeMode = mode;
+      quizWords = available;
+      quizIndex = quizScore = 0;
+      document.querySelector('#modeNotice').textContent = '';
+      quizQuestion.hidden = false;
+      showQuizQuestion();
+    }
+    function showQuizQuestion() {
+      const word = quizWords[quizIndex];
+      const instruction = noun(word)
+        ? (word.gender ? '請輸入冠詞 + 單字 + 逗點後標記。' : '本詞通常無冠詞，請輸入單字 + 逗點後標記。')
+        : '請輸入德文詞條。';
+      const hint = activeMode === 'zh' ? cardAnswer(word) + ' 的中文是？'
+        : activeMode === 'audio' ? '按「播放德文」聽題。' + instruction
+        : '「' + (word.meaning || '中文待確認') + '」的德文是？ ' + instruction;
+      document.querySelector('#quizPrompt').textContent = hint +
+        (word.marker === '待確認' && activeMode !== 'zh' ? ' 標記待確認，此欄不計分。' : '');
+      document.querySelector('#quizProgress').textContent = '第 ' + (quizIndex+1) + '／' + quizWords.length + ' 題｜答對 ' + quizScore + ' 題';
+      audioButton.hidden = activeMode !== 'audio';
+      feedback.textContent = '';
+      feedback.className = 'quiz-feedback';
+      answerInput.hidden = answerInput.disabled = answerButton.hidden = false;
+      answerInput.placeholder = activeMode === 'zh' ? '輸入中文' : noun(word) ? '例如 die Tomate, -n' : '輸入德文';
+      answerInput.value = '';
+      answerButton.textContent = '送出';
+      quizAnswered = false;
+      answerInput.focus();
+    }
+    const spacing = value => text(value).normalize('NFC').replace(/\s+/g,' ');
+    const markKey = value => spacing(value).replace(/\s*([/;→])\s*/g,'$1');
+    const spelling = value => spacing(value).replace(/[.!?]$/,'');
+    const chineseKey = value => spacing(value).replace(/[\s，、。！？]/g,'');
+    function gradeNoun(word,value) {
+      const [rawHead,...writtenMarker] = spacing(value).split(',');
+      const writtenHead = rawHead.trim();
+      const beginning = writtenHead.match(/^((?:der|die|das)(?:\/(?:der|die|das))*)\s+/i);
+      const article = beginning?.[1] || '';
+      const articles = word.gender ? (word.photoAnswer ? [word.gender] : [word.gender,...word.gender.split('/')]) : [''];
+      return [
+        ['冠詞', articles.includes(article)],
+        ['拼字',[word.word,...(word.aliases || [])].includes(beginning ? writtenHead.slice(beginning[0].length) : writtenHead)],
+        ['標記',word.marker === '待確認' ? null : markKey(writtenMarker.join(',')) === markKey(word.marker)]
+      ];
+    }
+    function checkAnswer(event) {
+      event.preventDefault();
+      if (!quizWords.length) return;
+      if (quizAnswered) {
+        quizIndex += 1;
+        if (quizIndex < quizWords.length) { showQuizQuestion(); return; }
+        document.querySelector('#quizProgress').textContent = '完成練習';
+        document.querySelector('#quizPrompt').textContent = '答對 ' + quizScore + '／' + quizWords.length + ' 題';
+        feedback.textContent = '錯題與到期單字在複習清單。';
+        feedback.className = 'quiz-feedback';
+        answerInput.hidden = audioButton.hidden = answerButton.hidden = true;
+        quizWords = [];
+        return;
+      }
+      if (!text(answerInput.value)) return;
+      const word = quizWords[quizIndex];
+      const components = activeMode !== 'zh' && noun(word) ? gradeNoun(word,answerInput.value) : [];
+      const meanings = activeMode === 'zh' ? [word.meaning,...word.meaning.replace(/（[^）]*）/g,'').split(/[／；、]/)] : [];
+      const correct = components.length ? components.every(([,passed]) => passed !== false)
+        : activeMode === 'zh' ? meanings.map(chineseKey).includes(chineseKey(answerInput.value))
+        : [word.word,...(word.aliases || [])].map(spelling).includes(spelling(answerInput.value));
+      quizScore += Number(correct);
+      const results = components.map(([label,passed]) => label + ' ' + (passed === null ? '待確認' : passed ? '✓' : '✗')).join('｜');
+      feedback.className = 'quiz-feedback ' + (correct ? 'correct' : 'incorrect');
+      feedback.textContent = (correct ? '答對' : '答錯') + (results ? '｜' + results : '') + '。參考答案 ';
+      const link = document.createElement('button');
+      link.type = 'button';
+      link.className = 'word-link';
+      link.textContent = activeMode === 'zh' ? word.meaning : cardAnswer(word);
+      link.addEventListener('click',() => openDetail(word));
+      feedback.append(link);
+      recordReview(word,correct);
+      quizAnswered = true;
+      answerInput.disabled = true;
+      answerButton.textContent = quizIndex + 1 === quizWords.length ? '查看結果' : '下一題';
+      answerButton.focus();
+    }
+    function renderScopes() {
+      const previous = scopeSelect.value;
+      const options = unique(words.flatMap(word => word.labels));
+      scopeSelect.replaceChildren(new Option('全部範圍',''),...options.map(label => new Option(label,label)));
+      if (options.includes(previous)) scopeSelect.value = previous;
+    }
+    scopeSelect.addEventListener('change',() => {
+      applyQuizPreset(scopeSelect.value ? 'filter' : 'all');
+      render();
+    });
+    flipMode.addEventListener('change',render);
+    modeSelect.addEventListener('change',() => {
+      resetPractice();
+      renderReview();
+      document.querySelector('#modeNotice').textContent = '';
+    });
+    document.querySelector('#wrongQuiz').addEventListener('click',() => startQuiz('wrong'));
+    document.querySelector('#dueQuiz').addEventListener('click',() => startQuiz('due'));
+    audioButton.addEventListener('click',() => { if (quizWords[quizIndex]) speak(quizWords[quizIndex]); });
+
+    document.querySelector('#exportBackup').addEventListener('click',() => {
+      const payload = { format:'german-vocab-trainer', version:1, importedWords:storedWords, progress, vocabulary:words };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'german-vocab-' + dateKey() + '.json';
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url),1000);
+    });
+    document.querySelector('#backupInput').addEventListener('change',async event => {
+      const [file] = event.target.files;
+      if (!file) return;
+      try {
+        const backup = JSON.parse(await file.text());
+        if (backup?.format !== 'german-vocab-trainer' || backup.version !== 1 ||
+            !Array.isArray(backup.importedWords) || !backup.importedWords.every(isRecord) || !backup.progress ||
+            typeof backup.progress !== 'object') throw new Error('備份格式不符。');
+        if (!confirm('要用此備份取代本機自訂單字與複習進度嗎？')) return;
+        const restored = validProgress(backup.progress);
+        const oldRows = localStorage.getItem(storageKey);
+        localStorage.setItem(storageKey,JSON.stringify(backup.importedWords));
+        try { localStorage.setItem(progressKey,JSON.stringify(restored)); }
+        catch (error) {
+          if (oldRows === null) localStorage.removeItem(storageKey);
+          else localStorage.setItem(storageKey,oldRows);
+          throw error;
+        }
+        storedWords = backup.importedWords;
+        progress = restored;
+        words = mergeWords(storedWords);
+        search.value = scopeSelect.value = '';
+        resetPractice();
+        render();
+        notice.textContent = '已還原自訂單字與複習進度。';
+      } catch (error) { notice.textContent = '無法還原備份：' + error.message; }
+      finally { event.target.value = ''; }
+    });
+
+    const weekLabel = word => scopeSelect.value || word.weeks.find(label => !label.startsWith('單字卡'))
+      || word.sources.find(source => source.startsWith('補充單字卡')) || word.theme;
     const makeRecord = row => ({
       gender: text(row['性別(名詞)'] ?? row['性別／冠詞'] ?? row['性別']),
       word: text(row['單字'] ?? row['德文'] ?? row['Word']),
@@ -609,14 +1065,19 @@
 
     function render() {
       const query = normalise(search.value);
-      const visible = words.filter(word => Object.values(word).some(value => normalise(value).includes(query)));
+      const visible = words.filter(word => (!scopeSelect.value || word.labels.includes(scopeSelect.value)) &&
+        [word.word,word.meaning,word.part,...(word.aliases || []),...word.labels].some(value => normalise(value).includes(query)));
       const midtermWasOpen = grid.querySelector('.midterm-group')?.open ?? false;
       grid.replaceChildren();
       emptyState.hidden = true;
       clearButton.hidden = storedWords.length === 0;
       quiz.hidden = false;
       status.textContent = `已載入 ${words.length} 個單字（內建 ${builtInWords.length} 個${storedWords.length ? `，你的 Excel ${storedWords.length} 個` : ''}）${query ? `，顯示 ${visible.length} 個結果` : ''}`;
+      renderScopes();
       renderQuizOptions();
+      renderReview();
+      if (flipMode.checked) search.removeAttribute('list');
+      else search.setAttribute('list','searchSuggestions');
       renderSearchSuggestions();
       const grouped = new Map();
       visible.forEach(word => {
@@ -629,7 +1090,7 @@
       grouped.forEach((sectionWords, week) => {
         const group = document.createElement('details');
         group.className = 'week-group';
-        group.open = Boolean(query);
+        group.open = Boolean(query || scopeSelect.value);
         const heading = document.createElement('summary');
         heading.innerHTML = `${escapeHtml(week)}<span>${sectionWords.length} 個單字</span>`;
         const cards = document.createElement('div');
@@ -637,8 +1098,17 @@
         sectionWords.forEach(word => {
         const card = document.createElement('button');
         card.type = 'button'; card.className = 'card'; card.id = `word-card-${wordKey(word)}`;
-        card.innerHTML = `<span class="article">${word.photoAnswer ? '' : escapeHtml(articleLabel(word))}</span><span class="word">${escapeHtml(word.photoAnswer || word.word)}</span><span class="translation">${escapeHtml(word.meaning || '未提供中文翻譯')}</span><span class="tags">${word.photoAnswer ? '' : word.plural ? `<span class="tag">複數：${escapeHtml(word.plural)}</span>` : ''}${word.part ? `<span class="tag">${escapeHtml(word.part)}</span>` : ''}</span>`;
-        card.addEventListener('click', () => openDetail(word));
+        const concealed = flipMode.checked;
+        card.innerHTML = `<span class="word">${escapeHtml(concealed ? word.meaning || '中文待確認' : cardAnswer(word))}</span>
+          <span class="translation">${escapeHtml(concealed ? '點擊翻卡' : word.meaning || '中文待確認')}</span>
+          <span class="tags"><span class="tag">${escapeHtml(word.part)}</span></span>`;
+        let revealed = false;
+        card.addEventListener('click',() => {
+          if (!concealed || revealed) { openDetail(word); return; }
+          revealed = true;
+          card.querySelector('.word').textContent = cardAnswer(word);
+          card.querySelector('.translation').textContent = word.meaning || '中文待確認';
+        });
         cards.append(card);
         });
         group.append(heading, cards);
@@ -646,7 +1116,7 @@
           if (!midtermLibrary) {
             midtermLibrary = document.createElement('details');
             midtermLibrary.className = 'week-group midterm-group';
-            midtermLibrary.open = Boolean(query) || midtermWasOpen;
+            midtermLibrary.open = Boolean(query || scopeSelect.value) || midtermWasOpen;
             const summary = document.createElement('summary');
             summary.innerHTML = '期中考範圍（第一至八週）<span>依週次展開</span>';
             midtermLibraryWeeks = document.createElement('div');
@@ -675,16 +1145,8 @@
     }
 
     function quizWeeks() {
-      const weeks = quizWeekOptions.filter(option => words.some(word => option.sources.has(word.source) || option.sources.has(word.originalSource))).map(option => option.label);
-      if (words.some(word => !knownQuizSources.has(word.source))) weeks.push('其他／尚未安排週次');
-      return weeks;
+      return unique([...quizWeekOptions.map(option => option.label),...words.flatMap(word => word.labels)]);
     }
-
-    function wordMatchesQuizWeek(word, week) {
-      const option = quizWeekOptions.find(item => item.label === week);
-      return option ? option.sources.has(word.source) || option.sources.has(word.originalSource) : !knownQuizSources.has(word.source) && !knownQuizSources.has(word.originalSource);
-    }
-
     let quizOptionsInitialized = false;
     function renderQuizOptions() {
       const previousSelection = new Set([...quizOptions.querySelectorAll('input:checked')].map(input => input.value));
@@ -707,6 +1169,14 @@
       const midtermChoices = document.createElement('div');
       midtermChoices.className = 'midterm-week-options';
       midterm.append(heading, shortcuts, midtermChoices);
+      const advanced = document.createElement('details');
+      advanced.className = 'midterm-picker';
+      const advancedHeading = document.createElement('summary');
+      advancedHeading.textContent = '按課次、出處或主題選題';
+      const advancedChoices = document.createElement('div');
+      advancedChoices.className = 'midterm-week-options';
+      advanced.append(advancedHeading,advancedChoices);
+      const primary = new Set(quizWeekOptions.map(option => option.label));
       quizWeeks().forEach(week => {
         const label = document.createElement('label');
         label.className = 'quiz-option';
@@ -715,87 +1185,20 @@
         checkbox.checked = quizOptionsInitialized ? previousSelection.has(week) : week === '第十二週';
         label.append(checkbox, document.createTextNode(week));
         if (midtermWeekNames.has(week)) midtermChoices.append(label);
-        else quizOptions.append(label);
+        else if (primary.has(week)) quizOptions.append(label);
+        else advancedChoices.append(label);
       });
       if (midtermChoices.childElementCount) quizOptions.prepend(midterm);
+      quizOptions.append(advanced);
       quizOptionsInitialized = true;
     }
 
     function applyQuizPreset(preset) {
-      const selectedWeeks = preset === 'all' ? new Set(quizWeeks()) : new Set(presetWeekLabels[preset] ? [presetWeekLabels[preset]] : []);
+      const selectedWeeks = new Set(preset === 'all' ? quizWeeks() : preset === 'filter' ? [scopeSelect.value]
+        : presetWeekLabels[preset] ? [presetWeekLabels[preset]] : []);
+      if (preset === 'week4') selectedWeeks.add('第四週複習');
       quizOptions.querySelectorAll('input').forEach(input => { input.checked = selectedWeeks.has(input.value); });
       quizQuestion.hidden = true;
-    }
-
-    function shuffle(items) {
-      return [...items].sort(() => Math.random() - .5);
-    }
-
-    function startQuiz() {
-      const selectedWeeks = new Set([...quizOptions.querySelectorAll('input:checked')].map(input => input.value));
-      quizWords = shuffle([...new Map(words.filter(word => [...selectedWeeks].some(week => wordMatchesQuizWeek(word, week))).map(word => [normalise(word.word), word])).values()]).flatMap(word => word.photoAnswer ? [{ ...word, quizMode: 'spell' }, { ...word, quizMode: 'plural' }] : [word]);
-      if (!quizWords.length) { alert('請至少選擇一個課程段落。'); return; }
-      quizIndex = 0; quizScore = 0; firstRoundTotal = quizWords.length; quizRound = 1; retryWords = []; quizAnswered = false;
-      quizQuestion.hidden = false;
-      showQuizQuestion();
-    }
-
-    function showQuizQuestion() {
-      const word = quizWords[quizIndex];
-      document.querySelector('#quizProgress').textContent = quizRound === 1
-        ? `第一輪｜第 ${quizIndex + 1}／${quizWords.length} 題　目前答對 ${quizScore} 題`
-        : `第一輪答對 ${quizScore}／${firstRoundTotal} 題｜複習第 ${quizRound - 1} 輪：第 ${quizIndex + 1}／${quizWords.length} 題`;
-      document.querySelector('#quizPrompt').textContent = word.photoAnswer ? (word.quizMode === 'spell' ? `「${word.meaning || word.word}」的德文是？請寫冠詞＋單字。` : `「${word.meaning || word.word}」　${word.photoAnswer.split(',')[0]}, ____`) : `「${word.meaning || word.word}」的德文是？`;
-      answerInput.placeholder = word.photoAnswer ? (word.quizMode === 'spell' ? '例如 die Tomate' : '只填逗點後的變化，例如 -n 或 x / -e') : '輸入德文單字';
-      document.querySelector('#quizFeedback').textContent = '';
-      document.querySelector('#quizFeedback').className = 'quiz-feedback';
-      answerInput.hidden = false; answerInput.value = ''; answerInput.disabled = false;
-      answerButton.type = 'submit'; answerButton.onclick = null;
-      answerButton.textContent = '送出'; answerButton.disabled = false;
-      quizAnswered = false; answerInput.focus();
-    }
-
-    function checkAnswer(event) {
-      event.preventDefault();
-      if (!quizWords.length) return;
-      if (quizAnswered) {
-        quizIndex += 1;
-        if (quizIndex >= quizWords.length) {
-          if (retryWords.length) {
-            quizWords = shuffle(retryWords); retryWords = []; quizIndex = 0; quizRound += 1;
-            showQuizQuestion();
-            return;
-          }
-          document.querySelector('#quizProgress').textContent = '完成小考';
-          document.querySelector('#quizPrompt').textContent = `第一輪答對 ${quizScore}／${firstRoundTotal} 題，全部單字都答對了！`;
-          document.querySelector('#quizFeedback').textContent = '可以換一個段落再考，或重新挑戰同一個範圍。';
-          answerInput.hidden = true; answerButton.type = 'button'; answerButton.textContent = '重新開始';
-          answerButton.disabled = false;
-          answerButton.onclick = startQuiz;
-          return;
-        }
-        showQuizQuestion();
-        return;
-      }
-      const word = quizWords[quizIndex];
-      const expectedAnswer = quizAnswer(word);
-      const answers = expectedAnswer.split('=').map(normalise);
-      const isCorrect = word.photoAnswer ? answerInput.value.trim().replace(/\s*([,/])\s*/g, '$1').replace(/\s+/g, ' ') === expectedAnswer.replace(/\s*([,/])\s*/g, '$1').replace(/\s+/g, ' ') : answers.includes(normalise(answerInput.value));
-      const feedback = document.querySelector('#quizFeedback');
-      feedback.replaceChildren();
-      const answerLink = document.createElement('button');
-      answerLink.type = 'button'; answerLink.className = 'word-link'; answerLink.textContent = expectedAnswer;
-      answerLink.addEventListener('click', () => openDetail(word));
-      if (isCorrect) {
-        quizScore += 1; feedback.classList.add('correct');
-        feedback.append('答對！點選 ', answerLink, ' 查看單字卡。');
-      } else {
-        retryWords.push(word);
-        feedback.classList.add('incorrect');
-        feedback.append('正確答案：', answerLink, '（點選查看單字卡）');
-      }
-      quizAnswered = true; answerInput.disabled = true;
-      answerButton.textContent = quizIndex + 1 === quizWords.length ? '繼續' : '下一題';
     }
 
     function escapeHtml(value) {
@@ -838,7 +1241,7 @@
       const cardId = `word-card-${wordKey(selectedWord)}`;
 
       // Leave search mode so the complete weekly vocabulary section is visible.
-      search.value = '';
+      search.value = scopeSelect.value = '';
       render();
       const card = document.getElementById(cardId);
 
@@ -852,21 +1255,26 @@
 
     function openDetail(word) {
       selectedWord = word;
-      document.querySelector('#detailArticle').textContent = word.photoAnswer ? '' : articleLabel(word);
-      document.querySelector('#detailWord').textContent = word.photoAnswer || word.word;
+      document.querySelector('#detailArticle').textContent = '';
+      document.querySelector('#detailWord').textContent = cardAnswer(word);
       document.querySelector('#detailMeaning').textContent = word.meaning || '未提供中文翻譯';
-      document.querySelector('#detailGender').textContent = articleLabel(word) || '—';
+      document.querySelector('#detailGender').textContent = word.gender || (noun(word) ? '通常無冠詞' : '—');
       document.querySelector('#detailPlural').textContent = valueOrDash(word.plural);
       document.querySelector('#detailPhotoAnswerLabel').hidden = document.querySelector('#detailPhotoAnswer').hidden = !word.photoAnswer;
-      document.querySelector('#detailPhotoAnswer').textContent = word.photoAnswer ? `逗點後默寫：${quizAnswer(word)}${word.alias ? `｜也作 ${word.alias}` : ''}` : '';
+      document.querySelector('#detailPhotoAnswer').textContent = word.photoAnswer ? `逗點後默寫：${word.marker}` : '';
       document.querySelector('#detailPart').textContent = valueOrDash(word.part);
       const verbFormsLabel = document.querySelector('#detailVerbFormsLabel');
       const verbFormsValue = document.querySelector('#detailVerbForms');
-      const conjugation = word.subjectConjugation || '';
+      const conjugation = word.grammar || '';
       verbFormsLabel.hidden = verbFormsValue.hidden = !conjugation;
       verbFormsValue.textContent = conjugation;
       document.querySelector('#detailSyllables').textContent = valueOrDash(word.syllables);
-      document.querySelector('#detailSource').textContent = word.originalSource ? `${word.source}｜${word.originalSource}` : valueOrDash(word.source);
+      document.querySelector('#detailSource').textContent = valueOrDash(word.labels.join('｜'));
+      document.querySelector('#detailGovernment').textContent = valueOrDash(word.government);
+      const otherNames = word.aliases?.length ? '也作 ' + word.aliases.join('、') : '';
+      const userMeaning = word.importedMeaning ? '你的匯入譯法：' + word.importedMeaning : '';
+      document.querySelector('#detailNote').textContent = valueOrDash(unique([word.note,otherNames,userMeaning]).join('｜'));
+      document.querySelector('#detailExample').textContent = valueOrDash(word.example);
       detailWrap.hidden = false;
       document.querySelector('#closeDetail').focus();
     }
@@ -880,7 +1288,7 @@
       if (!word || !('speechSynthesis' in window)) { alert('這個瀏覽器沒有提供語音功能。'); return; }
       findGermanVoice();
       if (!germanVoice) { alert('這個裝置尚未安裝德文語音。請在系統的語音／輔助使用設定中加入 German（Deutsch）語音後再試。'); return; }
-      const pronunciation = word.word.split('=')[0].replace(/[.!?]/g, '').trim();
+      const pronunciation = headword(word).split('=')[0].replace(/[.!?]/g, '').trim();
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(pronunciation);
       utterance.lang = 'de-DE'; utterance.rate = .82;
@@ -899,20 +1307,22 @@
         const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
         const imported = rows.map(makeRecord).filter(word => word.word);
         if (!imported.length) throw new Error('找不到「單字」欄位或可讀取的單字。');
-        storedWords.splice(0, storedWords.length, ...imported);
+        localStorage.setItem(storageKey,JSON.stringify(imported));
+        storedWords = imported;
         words = mergeWords(storedWords);
-        localStorage.setItem(storageKey, JSON.stringify(storedWords));
-        search.value = '';
-        status.textContent = `已從 ${file.name} 匯入 ${imported.length} 個單字，並與內建單字合併。`;
-        quizWords = []; quizQuestion.hidden = true;
+        search.value = scopeSelect.value = '';
+        resetPractice();
         render();
+        notice.textContent = '已從 ' + file.name + ' 匯入 ' + imported.length + ' 筆資料。';
       } catch (error) {
         status.textContent = `無法讀取此檔案：${error.message}`;
       } finally { fileInput.value = ''; }
     });
 
     function openExactSearchMatch() {
-      const matchedWord = words.find(word => normalise(word.word) === normalise(search.value));
+      if (flipMode.checked || !search.value.trim()) return;
+      const matchedWord = words.find(word => word.word === search.value.trim())
+        || words.find(word => normalise(word.word) === normalise(search.value));
       if (matchedWord) openDetail(matchedWord);
     }
     search.addEventListener('input', () => {
@@ -922,9 +1332,15 @@
     search.addEventListener('change', openExactSearchMatch);
     clearButton.addEventListener('click', () => {
       if (!confirm('要移除這台裝置自行匯入的單字，還原成內建單字嗎？')) return;
-      storedWords.splice(0, storedWords.length); words = [...builtInWords]; quizWords = []; quizQuestion.hidden = true; localStorage.removeItem(storageKey); render();
+      try {
+        localStorage.removeItem(storageKey);
+        storedWords = [];
+        words = mergeWords(storedWords);
+        resetPractice();
+        render();
+      } catch { notice.textContent = '無法清除本機匯入資料。'; }
     });
-    document.querySelector('#startQuiz').addEventListener('click', startQuiz);
+    document.querySelector('#startQuiz').addEventListener('click',() => startQuiz());
     function handleQuizPresetClick(event) {
       const preset = event.target.dataset.preset;
       if (!preset) return;
