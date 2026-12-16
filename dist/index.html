@@ -131,7 +131,7 @@
       <summary>考古題</summary>
       <div class="panel-content">
         <p>依真實小考順序重新作答；大小寫、ä／ö／ü／ß 都會嚴格判分。</p>
-        <div id="pastExamMenu"><button class="button primary" id="openPastExam1" type="button">考古題 1（23 題）</button> <button class="button secondary" id="openPastExam2" type="button">考古題 2（33 題）</button> <button class="button secondary" id="openPastExam3" type="button">考古題 3（11 題）</button> <button class="button secondary" id="openPastExam4" type="button">考古題 4（25 題）</button> <button class="button secondary" id="openPastExam5" type="button">考古題 5（15 題）</button> <button class="button secondary" id="openPastExam6" type="button">考古題 6｜第十週（6 題）</button> <button class="button secondary" id="openPastExam7" type="button">考古題 7｜第十一週（10 題）</button> <button class="button secondary" id="openPastExam8" type="button">考古題 8｜第十二週（19 題）</button></div>
+        <div id="pastExamMenu"><button class="button primary" id="openPastExam1" type="button">考古題 1（23 題）</button> <button class="button secondary" id="openPastExam2" type="button">考古題 2（33 題）</button> <button class="button secondary" id="openPastExam3" type="button">考古題 3（11 題）</button> <button class="button secondary" id="openPastExam4" type="button">考古題 4（25 題）</button> <button class="button secondary" id="openPastExam5" type="button">考古題 5（15 題）</button> <button class="button secondary" id="openPastExam6" type="button">考古題 6｜第十週（6 題）</button> <button class="button secondary" id="openPastExam7" type="button">考古題 7｜第十一週（10 題）</button> <button class="button secondary" id="openPastExam8" type="button">考古題 8｜第十二週（19 題）</button> <button class="button secondary" id="openPastExam9" type="button">考古題 9｜第三課第五次小考 E（33 題）</button></div>
         <form id="pastExamForm" hidden></form>
       </div>
     </details>
@@ -537,6 +537,41 @@
       ["冠詞及單位","一罐番茄泥要 49 分。\n_____ Tomaten kostet 0,49 €.","Eine Dose",5],
       ["冠詞、單位及名詞，共三個字","一杯鮮奶油多少錢？\nWas kostet _____?","ein Becher Sahne",5]
     ].map(([hint, question, answer, points], index) => ({ id: index + 1, hint, question, answer, points }));
+    const pastExam9 = [
+      ["鼎泰豐餐廳在哪裡？（冠詞＋名詞）","Wo ist hier _____ Ding-Tai-Fong?","das Restaurant",3.5],
+      ["你今天要在學校餐廳吃嗎？","Isst du heute in der _____?","Mensa",2.5],
+      ["我今天吃魚。你呢？","Ich _____ heute Fisch. Und du?","esse",2.5],
+      ["他今天吃牛排。（只重食物種類）","Er isst heute _____.","Steak",2.5],
+      ["她今天吃一份沙拉。（用不定冠詞，兩字）","Sie isst heute _____.","einen Salat",2.5],
+      ["嗯，義大利麵還有番茄醬汁！","Mmmmh! Spaghetti und _____!","Tomatensoße",3],
+      ["一隻烤雞要6.49歐元。（用不定冠詞，兩字）","_____ kostet 6,49 €.","Ein Hähnchen",3],
+      ["薯條健康嗎？","Sind _____ gesund?","Pommes",3],
+      ["這個披薩便宜唷。（冠詞＋名詞）","_____ ist billig.","Die Pizza",3],
+      ["你想要可樂嗎？（兩種答案擇一）","Möchtest du _____?","Cola",3,"eine Cola"],
+      ["Leonie口渴。","Leonie hat _____.","Durst",3],
+      ["我媽媽不常煮飯。","Meine Mutter _____ nicht oft.","kocht",3],
+      ["我的晚餐只需要一個小麵包配起司。（為）","_____ mein Abendessen brauche ich nur ein Brötchen mit Käse.","Für",2.5],
+      ["我最愛的食物是馬鈴薯餅配蘋果泥。（兩字）","_____ ist Kartoffelpuffer mit Apfelmus.","Mein Lieblingsessen",3],
+      ["這道菜真可口。（冠詞＋名詞）","_____ ist sehr lecker.","Das Essen",2.5],
+      ["在這本書裡有許多食譜。","In dem Buch gibt es viele _____.","Rezepte",3],
+      ["麵包配香腸是典型的德國味。","Brot mit Wurst ist _____ deutsch.","typisch",3],
+      ["德文有難度，但沒有非常難。（依題意填「完全」）","Deutsch ist nicht _____ schwer.","ganz",3],
+      ["英文是簡單的。","Englisch ist _____.","einfach",3],
+      ["麻煩一份冰淇淋。（用不定冠詞，兩字）","Bitte _____ Eis!","eine Portion",4],
+      ["這房子是大的。","Das Haus ist _____.","groß",2.5],
+      ["嗯，這嚐起來這麼棒！","Hmmm, das _____ so gut!","schmeckt",3],
+      ["你喝什麼？","Was _____ du denn?","trinkst",3],
+      ["哈囉！來一杯啤酒。（兩種答案擇一，不用 Becher）","Hallo! _____ Bier, bitte.","Ein Glas",4,"Ein"],
+      ["我在台北讀大學。","Ich _____ in Taipei.","studiere",3],
+      ["你想要湯嗎？（有冠詞或無冠詞皆可）","Möchtest du _____?","Suppe",3,"eine Suppe"],
+      ["今天有很多種魚，例如鮭魚、鱒魚……","Heute gibt es viele Fische, _____ Lachs und Forelle.","zum Beispiel",4],
+      ["我需要鹽和胡椒。","Ich brauche Salz und _____.","Pfeffer",3],
+      ["這足夠用一個禮拜了。","Das _____ für eine Woche.","reicht",3],
+      ["這是兩天的量。","Das ist für zwei _____.","Tage",3],
+      ["這不貴，這是便宜的。","Das ist nicht _____. Das ist billig.","teuer",3],
+      ["你喜歡吃什麼？（副詞）","Was isst du _____?","gern",3],
+      ["你最愛的飲料是什麼？（兩字）","Was ist _____?","dein Lieblingsgetränk",4]
+    ].map(([hint, question, answer, points, ...alternatives], index) => ({ id: index + 1, hint, question, answer, points, alternatives }));
     let activePastExam = pastExam1;
 
     const text = value => String(value ?? '').trim();
@@ -1230,9 +1265,10 @@ Mus|Das Apfelmus schmeckt gut.`;
     document.querySelector('#openPastExam6').addEventListener('click', () => openPastExam(pastExam6));
     document.querySelector('#openPastExam7').addEventListener('click', () => openPastExam(pastExam7));
     document.querySelector('#openPastExam8').addEventListener('click', () => openPastExam(pastExam8));
+    document.querySelector('#openPastExam9').addEventListener('click', () => openPastExam(pastExam9));
     document.querySelector('#pastExamForm').addEventListener('submit', event => {
       event.preventDefault(); const form = event.currentTarget; let score = 0; let pointsEarned = 0;
-      const rows = activePastExam.map(item => { const answer = form.elements[`answer-${item.id}`].value; const correct = answer === item.answer; if (correct) { score += 1; pointsEarned += item.points || 0; } return `<p class="${correct ? 'correct' : 'incorrect'}">${item.id}. ${correct ? '答對' : `答錯（${describeError(answer, item.answer)}）`}｜你的答案：${escapeHtml(answer || '（空白）')}｜正確答案：${escapeHtml(item.answer)}</p>`; }).join('');
+      const rows = activePastExam.map(item => { const answer = form.elements[`answer-${item.id}`].value; const correct = answer === item.answer || item.alternatives?.includes(answer); if (correct) { score += 1; pointsEarned += item.points || 0; } return `<p class="${correct ? 'correct' : 'incorrect'}">${item.id}. ${correct ? '答對' : `答錯（${describeError(answer, item.answer)}）`}｜你的答案：${escapeHtml(answer || '（空白）')}｜正確答案：${escapeHtml([item.answer, ...(item.alternatives || [])].join(" 或 "))}</p>`; }).join('');
       const totalPoints = activePastExam.reduce((total, item) => total + (item.points || 0), 0);
       document.querySelector('#pastExamResult').innerHTML = `<strong>${totalPoints ? `總分：${pointsEarned} / ${totalPoints} 分｜` : ''}答對：${score} / ${activePastExam.length} 題</strong>${rows}`;
     });
