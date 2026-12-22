@@ -99,6 +99,224 @@
     <p>Schritte international 第一至三課、補充圖卡 1–8 與考古題。點開卡片即可看用法及聽發音。</p>
   </header>
   <main>
+<section id="finalLab">
+<style>
+#finalLab{background:white;padding:18px;margin-bottom:18px;border-top:4px solid #e7b43f;line-height:1.6;overflow-wrap:anywhere}
+#finalLab h2{margin:0;color:#163a5f}
+#finalLab button{padding:11px 14px;margin:4px 5px 4px 0;border:0;background:#e8eef4;color:#163a5f;font-weight:650}
+#finalLab button.go{background:#163a5f;color:white}
+#finalLab button:hover{outline:2px solid #e7b43f}
+#finalLab progress,#finalLab textarea,#finalLab input{width:100%;accent-color:#163a5f}
+#finalLab textarea,#finalLab input{font-size:18px;border:1px solid #869eb3;padding:12px;margin:10px 0}
+#finalLab p{white-space:pre-line;margin:10px 0}
+#finalLab small{color:#46627b}
+#finalLab summary{cursor:pointer;font-weight:bold;padding:10px 0}
+</style>
+<h2>期末刷題專區</h2>
+<div id="finPane"></div><small id="finMsg" role="status"></small>
+<script>
+(()=>{
+const pane=document.getElementById('finPane'),msg=document.getElementById('finMsg'),key='schritte.final.1'
+const titles=['72 詞默寫','Ⅰ 聽商品','Ⅱ 聽對話','Ⅲ 聽價錢','Ⅳ 寫複數','Ⅴ 否定冠詞','Ⅵ 情境選答','Ⅶ 重組句子','Ⅷ 冠詞填空','Ⅸ 量詞詢價','Ⅹ 小作文','起司辨識']
+const bank=[],add=(t,q,a,s='',opts=[])=>bank.push({t,q,a:a.split('|'),s,opts,id:bank.length})
+const words=`蘋果 der Apfel Äpfel
+乳酪 der Käse x
+西洋梨 die Birne -n
+蛋糕 der Kuchen x/-
+雞蛋 das Ei -er
+牛奶 die Milch x
+番茄 die Tomate -n
+麵包 das Brot x/-e
+沙拉 der Salat x/-e
+香腸 die Wurst x/Würste
+柳橙 die Orange -n
+馬鈴薯 die Kartoffel -n
+蔬菜 das Gemüse x/-
+水果 das Obst x|x/Früchte
+小麵包 das Brötchen -
+巧克力 die Schokolade x/-n
+果汁 der Saft x/Säfte
+優格 der Joghurt|Jogurt x/-s
+平底鍋煎餅 der Pfannkuchen x/-
+香蕉 die Banane -n
+肉 das Fleisch x
+小香腸 das Würstchen -
+魚 der Fisch x/-e
+咖啡 der Kaffee x/-s
+油 das Öl x/-e
+米飯 der Reis x
+洋蔥 die Zwiebel -n
+鹽 das Salz x/-e
+茶 der Tee x/-s
+奇異果 die Kiwi -s
+水／礦泉水 das Wasser|Mineralwasser x
+麵粉 das Mehl x
+葡萄酒 der Wein x/-e
+糖 der Zucker x
+啤酒 das Bier x/-e
+鮮奶油 die Sahne x
+奶油 die Butter x
+果醬 die Marmelade x/-n
+火腿 der Schinken x/-
+檸檬 die Zitrone -n
+麵條 die Nudel -n
+甜椒 der/die Paprika x/-(s)
+大蒜 der Knoblauch x
+早餐穀片 das Müsli x/-s
+風乾熟成臘腸 die Salami x/-s
+胡椒 der Pfeffer x
+豆莢／豆仁 die Bohne -n
+冰／冰淇淋 das Eis x
+烤肉 der Braten x
+美乃滋 die Mayonnaise x/-n
+可可飲 der Kakao x/-s
+鳳梨 die Ananas x/-,-se
+蘋果捲 der Apfelstrudel x/-
+炸肉排 das Schnitzel x/-
+醋 der Essig x
+土耳其沙威瑪 der Döner x
+千層麵 die Lasagne x
+咖哩香腸 die Currywurst x
+紅蘿蔔 die Karotte -n
+飲料 das Getränk -e
+清湯 die Brühe x/-n
+湯（講義寫濃湯） die Suppe x/-n
+黃瓜 die Gurke -n
+醬汁 die Soße -n
+披薩 die Pizza x,-s/Pizzen
+果泥 das Mus x/-e
+牛排 das Steak x/-s
+小雞／雞肉 das Hähnchen x/-
+薯條 die Pommes Pl.
+可樂 die Cola x/-;-s
+義大利麵 die Spagetti|Spaghetti Pl.
+薯餅 der Kartoffelpuffer|Reibekuchen x/-`.split('\n')
+words.forEach((l,i)=>{
+let [z,d,w,m]=l.split(' ')
+add(0,(i+1)+' · '+z,[...new Set([d,...d.split('/')])].flatMap(b=>w.split('|').flatMap(c=>m.split('|').map(e=>b+' '+c+', '+e))).join('|'))
+})
+const shuffle=x=>{let y=x.slice();for(let i=y.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[y[i],y[j]]=[y[j],y[i]]}return y}
+function choice(t,q,s,a,...rest){add(t,q,a,s,[a,...rest])}
+for(let [a,b,c] of [['Butter','Milch','Sahne'],['Brot','Brötchen','Kuchen'],['Gurken','Tomaten','Karotten'],['Käse','Schinken','Salami'],['Äpfel','Birnen','Bananen'],['Eier','Nudeln','Kartoffeln']])choice(1,'最後買的是什麼？','Brauchen Sie '+b+'? Nein, danke. Ich nehme nur '+a+'.',a,b,c)
+;[
+['Was trinkt Lisa?','Lisa, möchtest du Kaffee? Nein, lieber Tee mit Milch.','Tee mit Milch','Kaffee','Wasser'],
+['Wo isst Tom?','Tom, isst du heute zu Hause? Nein, ich gehe in die Mensa.','In der Mensa','Zu Hause','Im Restaurant'],
+['Wie viel Käse?','Ein Kilo Käse? Nein, nur ein halbes Kilo, bitte.','500 g','1 kg','250 g'],
+['Was kostet die Suppe?','Die Pizza kostet zehn Euro und die Suppe nur vier Euro.','4 €','10 €','14 €'],
+['Was nimmt Anna?','Anna, magst du Fisch? Nein, ich nehme das Hähnchen mit Reis.','Hähnchen mit Reis','Fisch','Reis mit Fisch'],
+['Wie viele Flaschen?','Eine Flasche Wasser? Bitte zwei Flaschen.','2','1','3'],
+['Wann kocht Max?','Max, kochst du heute? Nein, erst morgen.','Morgen','Heute','Nie'],
+['Was fehlt?','Wir haben schon Salz und Öl. Wir brauchen noch Pfeffer.','Pfeffer','Salz','Öl']
+].forEach(x=>choice(2,...x))
+;['3,67 drei siebenundsechzig','3,20 drei zwanzig','1,85 ein fünfundachtzig','3,30 drei dreißig','3,18 drei achtzehn','4,50 vier fünfzig','6,25 sechs fünfundzwanzig','2,10 zwei zehn','2,25 zwei fünfundzwanzig','4,12 vier zwölf','1,99 ein neunundneunzig','0,75 null fünfundsiebzig'].forEach(l=>{let [v,e,c]=l.split(' ');add(3,'聽寫金額，記得 €',v+' €',(e==='null'?'':e+' Euro ')+c+' Cent.')})
+;['Apfel Äpfel','Ei Eier','Birne Birnen','Tomate Tomaten','Wurst Würste','Saft Säfte','Brötchen Brötchen','Kartoffel Kartoffeln','Getränk Getränke','Banane Bananen','Gurke Gurken','Kiwi Kiwis','Pizza Pizzen|Pizzas','Karotte Karotten','Würstchen Würstchen','Zwiebel Zwiebeln'].forEach(l=>{let [q,a]=l.split(' ');add(4,q+' → 請寫完整複數，不加冠詞',a)})
+;['Das ist ___ Würstchen. Das ist ___ Banane.|kein eine','Ich esse ___ Fisch. Ich esse ___ Salat.（一份）|keinen einen','Das ist ___ Tomate. Das ist ___ Apfel.|keine ein','Das sind ___ Eier. Das sind Kartoffeln.|keine','Ich trinke ___ Milch. Ich trinke Wasser.|keine','Wir haben ___ Brot. Wir haben Reis.|kein','Das ist ___ Kuchen. Das ist ___ Pizza.|kein eine','Er kauft ___ Käse. Er kauft ___ Gurke.|keinen eine','Ich möchte ___ Suppe. Ich möchte ___ Eis.|keine ein','Sie braucht ___ Zucker. Sie braucht Salz.|keinen'].forEach(l=>{let [q,a]=l.split('|');add(5,'第一格否定，第二格若有請填不定冠詞。用空格分開。\n'+q,a)})
+;[
+['Was trinkst du gern?','Apfelsaft.','Im Café.','Zwei Euro.','Heute.'],
+['Wie schmeckt die Suppe?','Sehr gut!','Eine Suppe.','Um acht.','In Berlin.'],
+['Was kostet das Brot?','3,18 €.','Ein Kilo.','Sehr gern.','Im Supermarkt.'],
+['Wo kaufst du ein?','Im Supermarkt.','Zwei Kilo.','Danke.','Milch.'],
+['Leonie hat ___.','Durst','durstig','trinkt','trinken'],
+['Was ___ du denn?（喝）','trinkst','trinke','trinkt','trinken'],
+['Ich ___ in Taipei.（讀大學）','studiere','studie','studiert','studierst'],
+['Mein Lieblingsessen ___ Spaghetti.','sind','ist','bin','seid'],
+['Das ___ für eine Woche.（夠用）','reicht','kostet','kocht','braucht'],
+['Wie viel ___ die Eier?','kosten','kostet','koste','kostest']
+].forEach(([q,...o])=>choice(6,q,'',...o))
+ ;['你喜歡吃什麼？|Was isst du gern?','我今天煮湯。|Ich koche heute Suppe.|Heute koche ich Suppe.','這些蛋多少錢？|Wie viel kosten die Eier?','他今天吃一份沙拉。|Er isst heute einen Salat.|Heute isst er einen Salat.','你最喜歡的飲料是什麼？|Was ist dein Lieblingsgetränk?','我需要鹽和胡椒。|Ich brauche Salz und Pfeffer.|Ich brauche Pfeffer und Salz.','你想喝可樂嗎？|Möchtest du Cola?','我最愛的食物是義大利麵。|Mein Lieblingsessen sind Spaghetti.|Spaghetti sind mein Lieblingsessen.','你今天在學餐吃嗎？|Isst du heute in der Mensa?','這湯很好喝。|Die Suppe schmeckt sehr gut.','一公斤番茄多少錢？|Wie viel kostet ein Kilo Tomaten?','我不常煮飯。|Ich koche nicht oft.'].forEach(l=>{let [q,...a]=l.split('|');add(7,q+'\n'+shuffle(a[0].slice(0,-1).split(' ')).join(' / '),a.join('|'))})
+;['我買一個蘋果。|Ich kaufe ___ Apfel.|einen','這是我的晚餐。|Das ist ___ Abendessen.|mein','他不吃肉。|Er isst ___ Fleisch.|kein','這個披薩很便宜。|___ Pizza ist billig.|Die','你最愛的飲料是什麼？|Was ist ___ Lieblingsgetränk?|dein','我想要一份冰淇淋。|Ich möchte ___ Portion Eis.|eine','我們沒有雞蛋。|Wir haben ___ Eier.|keine','她喝牛奶（泛指）。|Sie trinkt ___ Milch.|Ø','這個沙拉好吃。|___ Salat schmeckt gut.|Der','她買一個小麵包。|Sie kauft ___ Brötchen.|ein','他不喝咖啡。|Er trinkt ___ Kaffee.|keinen','我的媽媽在煮飯。|___ Mutter kocht.|Meine','我們買一瓶果汁。|Wir kaufen ___ Flasche Saft.|eine','我吃魚（不強調數量）。|Ich esse ___ Fisch.|Ø'].forEach(l=>{let [z,q,a]=l.split('|');add(8,z+'\n'+q+'\n定冠詞／不定冠詞／否定冠詞／所有格，無冠詞填 Ø',a)})
+;['番茄 3,67 ein Kilo Tomaten','紅蘿蔔 3,30 ein Kilo Karotten','牛奶 1,85 ein Liter Milch','起司 6,25 ein Pfund Käse','麵包 3,18 ein Kilo Brot','雞蛋 4,50 eine Packung Eier','黃瓜 2,25 ein Kilo Gurken','甜椒 0,75 ein Kilo Paprika'].forEach(l=>{let [z,p,d,u,...w]=l.split(' ');add(9,'模擬傳單 · '+z+' · '+d+' '+u+' · '+p+' €\n用 Wie viel 和上述量詞寫完整問句。','Wie viel kostet '+[d,u,...w].join(' ')+'?')})
+add(10,'Mein Lieblingsessen · 用第一人稱、全德文短文，介紹國籍、住處、年齡、學生身分或職業、最愛的菜、至少四種食材各附份量、口味、用餐飲料和結尾。','')
+;['Gouda 高達','Emmentaler 艾曼塔','Parmesan 帕瑪森','Mozzarella 莫札瑞拉','Camembert 卡門貝爾','Brie 布里','Frischkäse 新鮮乳酪','Schmelzkäse 加工起司','Ziegenkäse 山羊起司','Schafskäse 綿羊起司'].forEach(l=>{let [a,z]=l.split(' ');add(11,z+' · 寫冠詞和德文名稱','der '+a)})
+let state={wrong:[],run:null}
+try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{msg.textContent='無法儲存進度，請勿關閉本頁。'}}
+const btn=(label,fn,accent=false)=>{let b=document.createElement('button');b.textContent=label;b.className=accent?'go':'';b.onclick=fn;pane.append(b)}
+const line=(v,tag='p')=>{let el=document.createElement(tag);el.textContent=v;pane.append(el);return el}
+const pool=t=>bank.filter(x=>x.t===t).map(x=>x.id)
+function home(){
+pane.replaceChildren()
+line('第三課 Essen und Trinken · 依課堂講義編排｜每次一題，自動記錄本機進度。')
+if(state.run)btn('繼續上次練習',draw,true)
+btn('默寫抽 10 題',()=>start(shuffle(pool(0)).slice(0,10)),true)
+btn('百分制模考',()=>start([3,6,6,4,5,4,8,7,2,1].flatMap((n,i)=>shuffle(pool(i+1)).slice(0,n)),true),true)
+if(state.wrong.length)btn('重練錯題 · '+state.wrong.length,()=>start(shuffle(state.wrong)))
+let d=line('','details'),summary=document.createElement('summary');summary.textContent='選擇題型 ／ 72 詞分段練習';d.append(summary)
+const sub=(s,fn)=>{btn(s,fn);d.append(pane.lastChild)}
+sub('依序默寫 72 詞',()=>start(pool(0)))
+for(let i=0;i<72;i+=12)sub((i+1)+'–'+(i+12),()=>start(shuffle(pool(0).slice(i,i+12))))
+titles.forEach((x,i)=>{if(i)sub(x,()=>start(shuffle(pool(i))))})
+line('模考為自編練習，聽力使用裝置德語朗讀。客觀題 88 分，作文自評 12 分。開始新一輪會取代未完成的進度。','small')
+}
+function start(ids,mock=false){
+if(state.run&&state.run.i<state.run.ids.length&&!confirm('要取代未完成的這輪練習嗎？'))return
+state.run={ids,mock,i:0,score:0,errors:[],input:'',done:false};save();draw()
+}
+const norm=x=>x.trim().replace(/，/g,',').replace(/；/g,';').replace(/\s+/g,' ').normalize()
+function grade(o,v){
+v=norm(v)
+if(!o.t){
+const parse=s=>{let m=s.replace(/\s*\(Pl\.\)$/i,', Pl.').match(/^(?:(der\/die|der|die|das) )?([^,]*)(,.*)?$/i);return [m[1]||'',m[2].trim(),(m[3]||'').replace(/\s/g,'').replace(/X/g,'x')]}
+let p=parse(v),checks=p.map((x,i)=>o.a.some(a=>parse(a)[i]===x))
+return [checks.every(Boolean),checks.map((b,i)=>['冠詞','拼字','標記'][i]+(b?' ✓':' ✗')).join('　')]}
+const clean=x=>o.t===3?x.replace(/\s/g,'').replace('.',','):o.t===7||o.t===9?x.replace(/[?.!]$/,'').trim():x
+return [o.a.some(a=>clean(a)===clean(v)),'']
+}
+let utter
+function stop(){if(utter){speechSynthesis.cancel();utter=null}}
+function draw(){
+stop();pane.replaceChildren();msg.textContent=''
+const r=state.run
+btn('‹ 專區首頁',()=>{stop();home()})
+document.getElementById('finalLab').scrollIntoView()
+if(r.i>=r.ids.length){
+line('本輪完成 · '+r.score+' / '+(r.mock?100:bank[r.ids[0]].t===10?12:r.ids.length)+(r.mock?'（含作文自評 '+r.essay+'）':''),'h3')
+if(r.errors.length)btn('重練本輪錯題 '+r.errors.length,()=>start(shuffle(r.errors)),true)
+r.errors.forEach(id=>line(bank[id].q+' → '+bank[id].a.join(' 或 ')))
+btn('再練一次',()=>start(r.ids,r.mock));return}
+let o=bank[r.ids[r.i]],t=o.t,points=r.mock?[0,2,2,2,1,2,2,2,2,3,12][t]:1
+line(' '+titles[t]+'　'+(r.i+1)+' / '+r.ids.length+(r.mock?'　'+points+' 分':''),'strong')
+let bar=line('','progress');bar.max=r.ids.length;bar.value=r.i
+line(o.q,'h3')
+if(!t)line('冠詞 + 名詞 + 逗點 + 完整標記（含斜線）。Pl. 或 (Pl.) 皆可。')
+if(o.s)btn('▶ 播放／重聽',()=>{
+stop()
+const warn=()=>msg.textContent='無法播放德語，請檢查音量與裝置德語語音，或回首頁先練筆試。'
+if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return warn()
+let u=utter=new SpeechSynthesisUtterance(o.s);u.lang='de-DE';u.rate=.85;let voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith('de'));if(voice)u.voice=voice;u.onerror=()=>{if(u===utter)warn()};speechSynthesis.speak(u)
+},true)
+function next(){r.i++;r.done=false;r.input='';save();draw()}
+function submit(v){
+if(r.done)return
+r.input=v;r.done=true
+if(t!==10){
+let ok=grade(o,v)[0]
+if(ok){r.score+=points;state.wrong=state.wrong.filter(id=>id!==o.id)}
+else{r.errors.push(o.id);if(!state.wrong.includes(o.id))state.wrong.push(o.id)}
+}
+save();draw()}
+if(r.done){
+line('你的作答　'+(r.input||'未作答'))
+if(t===10){
+line('練習用自評，每項 2 分，非老師正式細分標準。')
+let checks=['國籍與住處','年齡與身分','最愛的菜及口味','至少四種材料都有份量','用餐時喜歡的飲料','完整德文句子與結尾'].map(x=>{let b=line('□ '+x,'button');b.onclick=()=>{b.checked=!b.checked;b.textContent=(b.checked?'✓ ':'□ ')+x};return b})
+line('');btn('計入自評並完成',()=>{r.essay=checks.filter(b=>b.checked).length*2;r.score+=r.essay;next()},true);return}
+let [ok,detail]=grade(o,r.input)
+line((ok?'答對了':'已加入錯題')+'　'+detail,'strong')
+line('答案　'+o.a.join(' 或 '));if(o.s)line('聽力原文　'+o.s)
+btn(r.i+1===r.ids.length?'查看成績':'下一題',next,true);return}
+if(o.opts.length){line('');shuffle(o.opts).forEach(x=>btn(x,()=>submit(x)))}
+else{
+let input=line('',t===10?'textarea':'input');input.placeholder='輸入答案';input.autocapitalize='off';input.autocomplete='off';input.spellcheck=false;if(t===10)input.rows=9
+input.value=r.input;input.oninput=()=>{r.input=input.value;save()}
+input.onkeydown=e=>{if(t!==10&&e.key==='Enter'&&!e.isComposing){e.preventDefault();submit(input.value)}}
+for(let c of 'äöüßÄÖÜ€')btn(c,()=>{input.setRangeText(c,input.selectionStart,input.selectionEnd,'end');input.oninput();input.focus()})
+line('');btn(t===10?'開始自評':'提交答案',()=>submit(input.value),true)}
+if(t!==10)btn('不會，查看答案',()=>submit(''))
+}
+home()
+})()
+</script></section>
     <section class="toolbar" aria-label="單字工具">
       <input class="search" id="search" type="search" placeholder="搜尋德文、中文、詞性或出處" autocomplete="off" list="searchSuggestions">
       <datalist id="searchSuggestions"></datalist>
